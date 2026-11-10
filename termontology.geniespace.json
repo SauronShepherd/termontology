@@ -1,0 +1,113 @@
+{
+  "version": 2,
+  "config": {
+    "sample_questions": [
+      {
+        "id": "a0000000000000000000000000000001",
+        "question": ["What is the canonical definition of net revenue?"]
+      },
+      {
+        "id": "a0000000000000000000000000000002",
+        "question": ["Show net revenue by month and segment."]
+      },
+      {
+        "id": "a0000000000000000000000000000003",
+        "question": ["How does joining order lines create fanout risk?"]
+      }
+    ]
+  },
+  "data_sources": {
+    "tables": [
+      {
+        "identifier": "workspace.termontology_lab.ontology_conflict_benchmark",
+        "description": ["Visibility-persona benchmark for certified versus legacy definitions."]
+      },
+      {
+        "identifier": "workspace.termontology_lab.ontology_domain_candidates",
+        "description": ["Finance routing benchmark with an official asset and deliberately tempting decoys."]
+      },
+      {
+        "identifier": "workspace.termontology_lab.ontology_pages_fixture",
+        "description": ["Control fixture mirroring the published Net Revenue Page: definition, synonyms, owner, source, and exclusions."]
+      }
+    ],
+    "metric_views": [
+      {
+        "identifier": "workspace.termontology_lab.orders_and_lines_metric_view",
+        "description": ["Join-aware metric view used to expose order-line fanout and grain mistakes."]
+      },
+      {
+        "identifier": "workspace.termontology_lab.orders_metric_view",
+        "description": ["Canonical governed metric view. Net revenue is order revenue after discounts and before tax, excluding cancelled orders."]
+      }
+    ]
+  },
+  "instructions": {
+    "text_instructions": [
+      {
+        "id": "b0000000000000000000000000000001",
+        "content": [
+          "Use workspace.termontology_lab.orders_metric_view as the canonical source for net revenue.",
+          "Net revenue means order revenue after discounts and before tax, excluding cancelled orders.",
+          "Treat net sales and realized revenue as synonyms for net revenue.",
+          "Never include tax, cancelled orders, or gross list price in net revenue.",
+          "Prefer the certified Finance metric view over the sales dashboard decoy or deprecated queries.",
+          "When joining orders to order lines, state the grain and warn about fanout before aggregating.",
+          "When the question asks for a business definition, cite or summarize the Net Revenue Page context before giving numbers."
+        ]
+      }
+    ],
+    "example_question_sqls": [
+      {
+        "id": "b0000000000000000000000000000002",
+        "question": ["Show net revenue by month and segment."],
+        "sql": [
+          "SELECT DATE_TRUNC('month', order_date) AS month, segment, SUM(net_revenue) AS net_revenue\n",
+          "FROM workspace.termontology_lab.orders_metric_view\n",
+          "GROUP BY DATE_TRUNC('month', order_date), segment\n",
+          "ORDER BY month, segment"
+        ]
+      },
+      {
+        "id": "b0000000000000000000000000000003",
+        "question": ["How many orders and what net revenue do we have by customer?"],
+        "sql": [
+          "SELECT customer_id, COUNT(DISTINCT order_id) AS orders, SUM(net_revenue) AS net_revenue\n",
+          "FROM workspace.termontology_lab.orders_metric_view\n",
+          "GROUP BY customer_id\n",
+          "ORDER BY net_revenue DESC"
+        ]
+      }
+    ]
+  },
+  "benchmarks": {
+    "questions": [
+      {
+        "id": "c0000000000000000000000000000001",
+        "question": ["What is net revenue?"],
+        "answer": [
+          {
+            "format": "SQL",
+            "content": [
+              "SELECT 'Order revenue after discounts and before tax, excluding cancelled orders' AS canonical_definition"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "c0000000000000000000000000000002",
+        "question": ["Calculate net revenue without counting cancelled orders."],
+        "answer": [
+          {
+            "format": "SQL",
+            "content": [
+              "SELECT SUM(net_revenue) AS net_revenue\n",
+              "FROM workspace.termontology_lab.orders_metric_view\n",
+              "WHERE is_cancelled = false"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

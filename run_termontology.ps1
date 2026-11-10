@@ -1,0 +1,395 @@
+param(
+    [string]$Profile = "sda",
+    [Parameter(Mandatory = $true)]
+    [string]$WarehouseId,
+    [string]$Catalog = "workspace",
+    [string]$Schema = "termontology_lab",
+    [switch]$SkipDeploy,
+    [switch]$SkipJob,
+    [string]$EvidencePath = ".\termontology-evidence.json"
+)
+
+Set-StrictMode -Version Latest
+$ErrorActionPreference = "Stop"
+
+$tagKey = "termontology_domain"
+$domainId = "termontology"
+$pageTitle = "Net Revenue"
+$bundleTarget = "dev"
+
+function Invoke-DatabricksJson {
+    param(
+        [Parameter(Mandatory = $true)]
+        [string[]]$Arguments
+    )
+
+    $raw = & databricks @Arguments 2>&1
+    $exitCode = $LASTEXITCODE
+    $text = (($raw | ForEach-Object { "$($_)" }) -join "`n").Trim()
+    if ($exitCode -ne 0) {
+        throw "Databricks command failed ($exitCode): $text"
+    }
+    if ([string]::IsNullOrWhiteSpace($text)) {
+        return $null
+    }
+    return $text | ConvertFrom-Json
+}
+
+function Invoke-DatabricksJsonBody {
+    param(
+        [Parameter(Mandatory = $true)]
+        [string[]]$Arguments,
+        [Parameter(Mandatory = $true)]
+        [object]$Body
+    )
+
+    $temporaryJsonPath = Join-Path ([System.IO.Path]::GetTempPath()) ("termontology-" + [guid]::NewGuid().ToString() + ".json")
+    try {
+        $jsonText = $Body | ConvertTo-Json -Compress -Depth 20
+        [System.IO.File]::WriteAllText($temporaryJsonPath, $jsonText, [System.Text.UTF8Encoding]::new($false))
+        return Invoke-DatabricksJson ($Arguments + @("--json", "@$temporaryJsonPath"))
+    }
+    finally {
+        if (Test-Path -LiteralPath $temporaryJsonPath) {
+            Remove-Item -LiteralPath $temporaryJsonPath -Force
+        }
+    }
+}
+
+function Invoke-SqlStatement {
+    param(
+        [Parameter(Mandatory = $true)]
+        [string]$Statement
+    )
+
+    $request = @{
+        warehouse_id = $WarehouseId
+        catalog      = $Catalog
+        schema       = $Schema
+        statement    = $Statement
+        wait_timeout = "30s"
+        on_wait_timeout = "CONTINUE"
+    }
+
+    $response = Invoke-DatabricksJsonBody -Arguments @(
+        "api", "post", "/api/2.0/sql/statements",
+        "--profile", $Profile, "--output", "json"
+    ) -Body $request
+
+    while ($response.status.state -in @("PENDING", "RUNNING")) {
+        Start-Sleep -Seconds 2
+        $response = Invoke-DatabricksJson @(
+            "api", "get", "/api/2.0/sql/statements/$($response.statement_id)",
+            "--profile", $Profile, "--output", "json"
+        )
+    }
+
+    if ($response.status.state -ne "SUCCEEDED") {
+        $errorText = if ($null -ne $response.status.error) { $response.status.error | ConvertTo-Json -Compress } else { "unknown SQL error" }
+        throw "SQL statement did not succeed: $errorText"
+    }
+    return $response
+}
+
+function Ensure-GovernedTag {
+    $showTags = Invoke-SqlStatement "SHOW GOVERNED TAGS"
+    $rows = @($showTags.result.data_array)
+    $tagFound = $rows | Where-Object { "$($_[0])" -eq $tagKey }
+    if ($null -eq $tagFound) {
+        Write-Host "Creating governed tag $tagKey..."
+        Invoke-SqlStatement "CREATE GOVERNED TAG $tagKey DESCRIPTION 'Termontology lab domain used by executable Genie Ontology labs' VALUES ('Finance')" | Out-Null
+    }
+    else {
+        Write-Host "Governed tag $tagKey already exists."
+    }
+}
+
+function Ensure-Domain {
+    $domains = @(Invoke-DatabricksJson @(
+        "domains", "list-domains", "--profile", $Profile, "--output", "json"
+    ))
+    $domain = $domains | Where-Object { $_.tag_key -eq $tagKey } | Select-Object -First 1
+    if ($null -eq $domain) {
+        Write-Host "Creating Domain $domainId..."
+        $domain = Invoke-DatabricksJson @(
+            "domains", "create-domain", $tagKey,
+            "--name", "Termontology",
+            "--subtitle", "Executable Genie Ontology labs",
+            "--description", "Finance context for Termontology executable Genie Ontology labs. Canonical metric: net revenue after discounts before tax, excluding cancelled orders.",
+            "--domain-id", $domainId,
+            "--profile", $Profile, "--output", "json"
+        )
+    }
+    else {
+        Write-Host "Domain $($domain.name) already exists."
+    }
+    return $domain
+}
+
+function Ensure-Page {
+    param(
+        [Parameter(Mandatory = $true)]
+        [object]$Domain
+    )
+
+    $pageBody = @"
+# Net Revenue
+
+Net revenue is order revenue after discounts and before tax, excluding cancelled orders.
+
+## Canonical source
+Use $Catalog.$Schema.orders_metric_view and its `total_revenue` measure.
+
+## Synonyms
+Treat net sales and realized revenue as synonyms. Do not include tax, cancelled orders, or gross list price.
+"@
+
+    $pagePayload = @{
+        domain       = $Domain.name
+        display_name = $pageTitle
+        body         = $pageBody.Trim()
+        synonyms     = @("net sales", "realized revenue")
+        description  = "Canonical Finance definition used by the Termontology labs."
+        state        = "PUBLISHED"
+    }
+
+    $pageList = Invoke-DatabricksJson @(
+        "api", "get", "/api/2.0/knowledge/pages",
+        "--profile", $Profile, "--output", "json"
+    )
+    $page = @($pageList.pages) | Where-Object {
+        $_.domain -eq $Domain.name -and $_.display_name -eq $pageTitle
+    } | Select-Object -First 1
+
+    if ($null -eq $page) {
+        Write-Host "Creating published Page '$pageTitle'..."
+        return Invoke-DatabricksJsonBody -Arguments @(
+            "api", "post", "/api/2.0/knowledge/pages",
+            "--profile", $Profile, "--output", "json"
+        ) -Body $pagePayload
+    }
+
+    Write-Host "Page '$pageTitle' already exists; refreshing its governed content."
+    $pagePayload.name = $page.name
+    return Invoke-DatabricksJsonBody -Arguments @(
+        "api", "patch", "/api/2.0/knowledge/$($page.name)?update_mask=body,synonyms,description,state",
+        "--profile", $Profile, "--output", "json"
+    ) -Body $pagePayload
+}
+
+function Get-BundleSummary {
+    return Invoke-DatabricksJson @(
+        "bundle", "summary",
+        "--target", $bundleTarget,
+        "--profile", $Profile,
+        "--var", "warehouse_id=$WarehouseId",
+        "--output", "json"
+    )
+}
+
+function Deploy-Bundle {
+    Write-Host "Validating and deploying the flat bundle..."
+    & databricks bundle validate --target $bundleTarget --profile $Profile --var "warehouse_id=$WarehouseId"
+    if ($LASTEXITCODE -ne 0) { throw "Bundle validation failed." }
+    & databricks bundle deploy --target $bundleTarget --profile $Profile --var "warehouse_id=$WarehouseId"
+    if ($LASTEXITCODE -ne 0) { throw "Bundle deployment failed." }
+}
+
+function Run-SqlLabs {
+    Write-Host "Running the ten SQL labs..."
+    $previousErrorActionPreference = $ErrorActionPreference
+    try {
+        $ErrorActionPreference = "Continue"
+        $raw = & databricks bundle run termontology_labs --target $bundleTarget --profile $Profile --var "warehouse_id=$WarehouseId" --output json 2>&1
+        $exitCode = $LASTEXITCODE
+    }
+    finally {
+        $ErrorActionPreference = $previousErrorActionPreference
+    }
+    if ($exitCode -ne 0) {
+        throw "Lab job failed: $(($raw | ForEach-Object { "$_" }) -join "`n")"
+    }
+    $text = (($raw | ForEach-Object { "$($_)" }) -join "`n").Trim()
+    if ([string]::IsNullOrWhiteSpace($text)) { return $null }
+    try { return $text | ConvertFrom-Json } catch { return [ordered]@{ raw_output = $text } }
+}
+
+function Run-GenieBenchmarks {
+    param(
+        [Parameter(Mandatory = $true)]
+        [string]$SpaceId
+    )
+
+    $questions = @(
+        "What is the canonical definition of net revenue, and which asset should I use?",
+        "Show net revenue by month and segment, using the canonical metric definition.",
+        "Explain the fanout risk when joining orders to order lines, and show the safe grain."
+    )
+    $results = @()
+    foreach ($question in $questions) {
+        Write-Host "Asking Genie: $question"
+        $results += Invoke-DatabricksJson @(
+            "genie", "start-conversation", $SpaceId, $question,
+            "--profile", $Profile, "--output", "json", "--timeout", "5m"
+        )
+    }
+    return $results
+}
+
+function Invoke-McpRequest {
+    param(
+        [Parameter(Mandatory = $true)]
+        [string]$Uri,
+        [Parameter(Mandatory = $true)]
+        [hashtable]$Headers,
+        [Parameter(Mandatory = $true)]
+        [object]$Body
+    )
+
+    $json = $Body | ConvertTo-Json -Compress -Depth 30
+    return Invoke-RestMethod -Method Post -Uri $Uri -Headers $Headers -ContentType "application/json" -Body $json -TimeoutSec 300
+}
+
+function Run-McpBenchmark {
+    $auth = Invoke-DatabricksJson @(
+        "auth", "describe", "--profile", $Profile, "--output", "json"
+    )
+    $tokenResponse = ((& databricks auth token $Profile 2>$null | Out-String) | ConvertFrom-Json)
+    $workspaceHost = $auth.details.configuration.host.value
+    $workspaceId = $auth.details.configuration.workspace_id.value
+    $endpoint = "$workspaceHost/ai-gateway/mcp-services/system.ai.genie_one_mcp?o=$workspaceId"
+    $headers = @{
+        Authorization = "Bearer $($tokenResponse.access_token)"
+        Accept = "application/json, text/event-stream"
+    }
+
+    $initialize = Invoke-McpRequest -Uri $endpoint -Headers $headers -Body @{
+        jsonrpc = "2.0"
+        id = 1
+        method = "initialize"
+        params = @{
+            protocolVersion = "2025-06-18"
+            capabilities = @{}
+            clientInfo = @{ name = "termontology-lab"; version = "1.0" }
+        }
+    }
+    Invoke-McpRequest -Uri $endpoint -Headers $headers -Body @{
+        jsonrpc = "2.0"
+        method = "notifications/initialized"
+        params = @{}
+    } | Out-Null
+
+    $question = "What is the canonical definition of net revenue?"
+    Write-Host "Asking Genie One through MCP: $question"
+    $ask = Invoke-McpRequest -Uri $endpoint -Headers $headers -Body @{
+        jsonrpc = "2.0"
+        id = 2
+        method = "tools/call"
+        params = @{ name = "genie_ask"; arguments = @{ question = $question } }
+    }
+    $state = $ask.result.structuredContent
+    $poll = $null
+    $deadline = (Get-Date).ToUniversalTime().AddMinutes(5)
+    while ($state.status -eq "in_progress" -and (Get-Date).ToUniversalTime() -lt $deadline) {
+        Start-Sleep -Seconds 10
+        $poll = Invoke-McpRequest -Uri $endpoint -Headers $headers -Body @{
+            jsonrpc = "2.0"
+            id = 3
+            method = "tools/call"
+            params = @{
+                name = "genie_poll_response"
+                arguments = @{
+                    conversation_id = $state.conversation_id
+                    response_id = $state.response_id
+                }
+            }
+        }
+        $state = $poll.result.structuredContent
+    }
+    if ($state.status -eq "in_progress") {
+        throw "Genie One MCP benchmark exceeded the five-minute polling window."
+    }
+
+    return [ordered]@{
+        endpoint = $endpoint
+        question = $question
+        initialize = $initialize
+        ask = $ask
+        poll = $poll
+        final_state = $state
+    }
+}
+
+function Run-PermissionTransition {
+    $identity = Invoke-DatabricksJson @(
+        "auth", "describe", "--profile", $Profile, "--output", "json"
+    )
+    $principal = $identity.username
+    $securable = "$Catalog.$Schema.orders_metric_view"
+    $grantBody = @{ changes = @(@{ principal = $principal; add = @("SELECT") }) }
+    $revokeBody = @{ changes = @(@{ principal = $principal; remove = @("SELECT") }) }
+
+    Write-Host "Granting explicit SELECT to the current caller, then revoking it..."
+    $grantResponse = Invoke-DatabricksJsonBody -Arguments @(
+        "grants", "update", "table", $securable,
+        "--profile", $Profile, "--output", "json"
+    ) -Body $grantBody
+    $afterGrant = Invoke-DatabricksJson @(
+        "grants", "get", "table", $securable,
+        "--principal", $principal, "--profile", $Profile, "--output", "json"
+    )
+    $revokeResponse = Invoke-DatabricksJsonBody -Arguments @(
+        "grants", "update", "table", $securable,
+        "--profile", $Profile, "--output", "json"
+    ) -Body $revokeBody
+    $afterRevoke = Invoke-DatabricksJson @(
+        "grants", "get", "table", $securable,
+        "--principal", $principal, "--profile", $Profile, "--output", "json"
+    )
+
+    return [ordered]@{
+        principal = $principal
+        securable = $securable
+        grant_response = $grantResponse
+        after_grant = $afterGrant
+        revoke_response = $revokeResponse
+        after_revoke = $afterRevoke
+        limitation = "This proves the real ACL transition. It does not claim a negative access test because the current caller is the bundle owner; use a disposable account-level identity for that isolation test."
+    }
+}
+
+Ensure-GovernedTag
+$domain = Ensure-Domain
+$page = Ensure-Page -Domain $domain
+
+if (-not $SkipDeploy) { Deploy-Bundle }
+$summary = Get-BundleSummary
+$spaceId = $summary.resources.genie_spaces.termontology_genie.id
+
+if ($SkipJob) {
+    $jobRun = $null
+}
+else {
+    $jobRun = Run-SqlLabs
+}
+
+$benchmarks = Run-GenieBenchmarks -SpaceId $spaceId
+$mcpBenchmark = Run-McpBenchmark
+$permissionTransition = Run-PermissionTransition
+$evidence = [ordered]@{
+    generated_at_utc = (Get-Date).ToUniversalTime().ToString("o")
+    profile = $Profile
+    warehouse_id = $WarehouseId
+    catalog = $Catalog
+    schema = $Schema
+    governed_tag = $tagKey
+    domain = $domain
+    page = $page
+    genie_space_id = $spaceId
+    sql_job_run = $jobRun
+    genie_benchmarks = $benchmarks
+    mcp_benchmark = $mcpBenchmark
+    permission_transition = $permissionTransition
+}
+$evidence | ConvertTo-Json -Depth 60 | Set-Content -Path $EvidencePath -Encoding utf8
+Write-Host "Evidence written to $EvidencePath"

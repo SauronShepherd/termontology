@@ -9,15 +9,15 @@ The layout deliberately follows the small, root-level structure of [The Metric i
 1. **Pre-flight and fixture** — verify identity, samples, schema access, and create the run ledger.
 2. **Metric View canonical number** — build the governed numerical definition and query it at several grains.
 3. **Joins, cardinality, and fanout** — make the grain bug visible before it becomes an Ontology bug report.
-4. **Human context** — create an executable Page/glossary fixture and hand it off to Catalog Explorer.
-5. **Domain routing and decoy** — rank an official Finance asset against intentionally tempting alternatives.
+4. **Human context** — create the control fixture and let the runner create/update the real published Page.
+5. **Domain routing and decoy** — rank an official Finance asset against intentionally tempting alternatives and create/update the real Domain.
 6. **Snippet detective** — inspect activity, authority, and repeated business context as a benchmark.
 7. **Conflict benchmark** — compare certified and legacy definitions across three visibility personas.
-8. **Permission and revocation** — record the controlled identity test for source access and stale context.
-9. **Genie One MCP consumer** — keep the MCP client comparison repeatable without pretending MCP is Ontology CRUD.
+8. **Permission and revocation** — execute a real explicit `SELECT` grant/revoke transition and record the ACL before/after state.
+9. **Genie One MCP consumer** — call the real Genie One MCP endpoint, initialize the protocol, ask Genie, poll the response, and save the final answer/deep link.
 10. **Freshness and drift** — measure semantic convergence time and surface follow-up checks.
 
-Labs 04–09 contain both executable SQL controls and explicit interactive checkpoints. Pages, Domains, Genie answers, citations, permissions, and MCP calls must be tested in the product surface that owns them; the SQL notebook records the evidence rather than inventing an undocumented administration API.
+The SQL job is still the reproducible control layer, but the root-level runner now exercises the product surfaces that SQL cannot own: governed tag, Domain API, Knowledge Page API, Genie Space API, Genie conversation API, Genie One MCP, and Unity Catalog grants.
 
 ## Requirements
 
@@ -36,6 +36,16 @@ databricks bundle deploy --target dev --profile sda --var="warehouse_id=YOUR_SQL
 databricks bundle run termontology_labs --target dev --profile sda --var="warehouse_id=YOUR_SQL_WAREHOUSE_ID"
 ```
 
+To run the complete lab circuit, including the real Ontology resources, Genie conversations, MCP call, permission transition, and evidence capture:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\run_termontology.ps1 `
+  -Profile sda `
+  -WarehouseId YOUR_SQL_WAREHOUSE_ID
+```
+
+The runner is idempotent for the `termontology_domain` tag, `domains/termontology`, the `Net Revenue` Page, and the bundle-managed Genie Space. It writes the machine-readable proof to `termontology-evidence.json`.
+
 The default target writes to `workspace.termontology_lab`. Override the catalog and schema when needed:
 
 ```bash
@@ -45,10 +55,12 @@ databricks bundle deploy --target dev --profile sda \
   --var="warehouse_id=YOUR_SQL_WAREHOUSE_ID"
 ```
 
-The job runs serially so each lab can leave evidence for the next one. The notebooks use named parameters `:catalog` and `:schema`; they do not smuggle a hard-coded workspace into the SQL.
+The job runs serially so each lab can leave evidence for the next one. The notebooks use named parameters `:catalog` and `:schema`; they do not smuggle a hard-coded workspace into the SQL. The runner passes the same catalog, schema, warehouse, and caller through the REST/CLI checks.
 
 ## What counts as a passing run
 
-The bundle run should finish with ten successful tasks. That proves the SQL controls, fixture creation, parameters, and warehouse route work. It does not automatically certify Genie retrieval quality. For that, complete the interactive checkpoints, save the answer/citation evidence, and compare semantic convergence after a controlled change.
+The bundle run should finish with ten successful tasks. The full runner additionally requires: a published Page, a Domain linked to the governed tag, a bundle-managed Genie Space, three completed Genie benchmark conversations, one completed Genie One MCP response, and an ACL that is present after grant and empty after revoke. Those results are saved in `termontology-evidence.json`.
+
+The permission lab deliberately does not pretend that revoking the bundle owner's access is a negative-access test. To prove denial, rerun the same ACL transition with an account-level disposable identity; the workspace profile used here is not authorized to provision account-level principals.
 
 The default warehouse used during local validation was the available `sda` X-Small warehouse; pass its ID explicitly rather than hiding a workspace-specific ID in source control.

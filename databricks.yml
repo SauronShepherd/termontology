@@ -1,12 +1,15 @@
 bundle:
   name: termontology
+  engine: direct
 
 include:
   - termontology-labs.yml
+  - termontology-genie.yml
 
 sync:
   include:
     - "*.ipynb"
+    - "*.geniespace.json"
 
 variables:
   catalog:
