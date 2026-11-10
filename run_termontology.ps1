@@ -211,6 +211,26 @@ function Run-SqlLabs {
     }
     $text = (($raw | ForEach-Object { "$($_)" }) -join "`n").Trim()
     if ([string]::IsNullOrWhiteSpace($text)) { return $null }
+    $runMatch = [regex]::Match($text, "/runs/(\d+)")
+    if ($runMatch.Success) {
+        $run = Invoke-DatabricksJson @(
+            "jobs", "get-run", $runMatch.Groups[1].Value,
+            "--profile", $Profile, "--output", "json"
+        )
+        return [ordered]@{
+            run_id = $run.run_id
+            run_page_url = $run.run_page_url
+            life_cycle_state = $run.state.life_cycle_state
+            result_state = $run.state.result_state
+            tasks = @($run.tasks | ForEach-Object {
+                [ordered]@{
+                    task_key = $_.task_key
+                    life_cycle_state = $_.state.life_cycle_state
+                    result_state = $_.state.result_state
+                }
+            })
+        }
+    }
     try { return $text | ConvertFrom-Json } catch { return [ordered]@{ raw_output = $text } }
 }
 

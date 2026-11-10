@@ -27,7 +27,7 @@
 - Catalog/schema: `workspace.termontology_lab`
 - Warehouse: `7c640666d4d3eb61` (`dirt_off_your_cluster_serverless_x_small`)
 - Job: `termontology_labs`
-- Run: [800674860027664](https://dbc-916267ef-3b9b.cloud.databricks.com/jobs/295367565436404/runs/800674860027664?o=7474654810500477)
+- Run: [910617674097495](https://dbc-916267ef-3b9b.cloud.databricks.com/jobs/295367565436404/runs/910617674097495?o=7474654810500477)
 - Result: `SUCCESS`
 - Tasks: 10/10 successful, serial dependency chain intact.
 - Created controls: `ontology_lab_runs`, `ontology_pages_fixture`, `ontology_domain_candidates`, `ontology_activity_fixture`, `ontology_conflict_benchmark`, `ontology_permission_checklist`, `ontology_mcp_test_matrix`, `ontology_drift_fixture`.
