@@ -1,0 +1,29 @@
+bundle:
+  name: termontology
+
+include:
+  - termontology-labs.yml
+
+sync:
+  include:
+    - "*.ipynb"
+
+variables:
+  catalog:
+    description: Unity Catalog catalog used by the labs.
+    default: workspace
+  schema:
+    description: Writable schema used by the labs.
+    default: termontology_lab
+  warehouse_id:
+    description: SQL Warehouse used to execute the SQL-only notebook labs.
+
+targets:
+  dev:
+    mode: development
+    default: true
+    workspace:
+      root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}/${bundle.target}
+    variables:
+      catalog: workspace
+      schema: termontology_lab

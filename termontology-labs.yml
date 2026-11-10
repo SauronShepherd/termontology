@@ -1,0 +1,94 @@
+resources:
+  jobs:
+    termontology_labs:
+      name: "[${bundle.target}] Termontology — Genie Ontology labs"
+      max_concurrent_runs: 1
+      tasks:
+        - task_key: lab_00_preflight_and_fixture
+          notebook_task:
+            notebook_path: ./lab_00__preflight_and_fixture.ipynb
+            warehouse_id: ${var.warehouse_id}
+            base_parameters:
+              catalog: ${var.catalog}
+              schema: ${var.schema}
+        - task_key: lab_01_metric_view_canonical_number
+          depends_on:
+            - task_key: lab_00_preflight_and_fixture
+          notebook_task:
+            notebook_path: ./lab_01__metric_view_canonical_number.ipynb
+            warehouse_id: ${var.warehouse_id}
+            base_parameters:
+              catalog: ${var.catalog}
+              schema: ${var.schema}
+        - task_key: lab_02_joins_cardinality_and_fanout
+          depends_on:
+            - task_key: lab_01_metric_view_canonical_number
+          notebook_task:
+            notebook_path: ./lab_02__joins_cardinality_and_fanout.ipynb
+            warehouse_id: ${var.warehouse_id}
+            base_parameters:
+              catalog: ${var.catalog}
+              schema: ${var.schema}
+        - task_key: lab_03_human_context_page_and_terms
+          depends_on:
+            - task_key: lab_02_joins_cardinality_and_fanout
+          notebook_task:
+            notebook_path: ./lab_03__human_context_page_and_terms.ipynb
+            warehouse_id: ${var.warehouse_id}
+            base_parameters:
+              catalog: ${var.catalog}
+              schema: ${var.schema}
+        - task_key: lab_04_domain_routing_and_decoy
+          depends_on:
+            - task_key: lab_03_human_context_page_and_terms
+          notebook_task:
+            notebook_path: ./lab_04__domain_routing_and_decoy.ipynb
+            warehouse_id: ${var.warehouse_id}
+            base_parameters:
+              catalog: ${var.catalog}
+              schema: ${var.schema}
+        - task_key: lab_05_snippet_detective
+          depends_on:
+            - task_key: lab_04_domain_routing_and_decoy
+          notebook_task:
+            notebook_path: ./lab_05__snippet_detective.ipynb
+            warehouse_id: ${var.warehouse_id}
+            base_parameters:
+              catalog: ${var.catalog}
+              schema: ${var.schema}
+        - task_key: lab_06_conflict_benchmark
+          depends_on:
+            - task_key: lab_05_snippet_detective
+          notebook_task:
+            notebook_path: ./lab_06__conflict_benchmark.ipynb
+            warehouse_id: ${var.warehouse_id}
+            base_parameters:
+              catalog: ${var.catalog}
+              schema: ${var.schema}
+        - task_key: lab_07_permission_and_revocation
+          depends_on:
+            - task_key: lab_06_conflict_benchmark
+          notebook_task:
+            notebook_path: ./lab_07__permission_and_revocation.ipynb
+            warehouse_id: ${var.warehouse_id}
+            base_parameters:
+              catalog: ${var.catalog}
+              schema: ${var.schema}
+        - task_key: lab_08_genie_one_mcp_consumer
+          depends_on:
+            - task_key: lab_07_permission_and_revocation
+          notebook_task:
+            notebook_path: ./lab_08__genie_one_mcp_consumer.ipynb
+            warehouse_id: ${var.warehouse_id}
+            base_parameters:
+              catalog: ${var.catalog}
+              schema: ${var.schema}
+        - task_key: lab_09_freshness_and_drift
+          depends_on:
+            - task_key: lab_08_genie_one_mcp_consumer
+          notebook_task:
+            notebook_path: ./lab_09__freshness_and_drift.ipynb
+            warehouse_id: ${var.warehouse_id}
+            base_parameters:
+              catalog: ${var.catalog}
+              schema: ${var.schema}
