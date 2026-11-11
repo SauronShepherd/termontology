@@ -27,6 +27,11 @@ $probeServicePrincipalId = $ServicePrincipalId
 $probeApplicationId = $ApplicationId
 $probeDisplayName = $null
 
+if (-not [string]::IsNullOrWhiteSpace($ServicePrincipalId) -or
+    -not [string]::IsNullOrWhiteSpace($ApplicationId)) {
+    throw "This probe creates its own disposable service principal. Do not pass an existing identity."
+}
+
 function Invoke-DatabricksJson {
     param([Parameter(Mandatory = $true)][string[]]$Arguments)
 

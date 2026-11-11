@@ -40,17 +40,19 @@
 
 ## Interpretation boundary
 
-A green SQL job proves that the fixtures and deterministic controls ran. The full runner proves the real product-surface calls, and the isolated identity probe proves the negative-access path using a temporary service principal that is removed during cleanup.
+A green SQL job proves that the fixtures and deterministic controls ran. The full runner proves the real product-surface calls, and the isolated identity probe proves the negative-access path using a temporary service principal that is removed during cleanup. Lab 06's three-persona rows are an executable expectation matrix, not three impersonated Genie conversations.
 
 ## 2026-11-11 semantic-correction run
 
 - The Metric View definition now states the TPC-H limitation precisely: lab net revenue is order-header revenue for non-cancelled orders; the sample has no separate discount or tax columns.
 - Genie Space examples were corrected from nonexistent row-level columns and `SUM(net_revenue)` to the actual dimensions and `MEASURE(total_revenue)` syntax.
 - Added executable `assert_true` controls for sample pre-flight, grain uniqueness, AOV and fulfilled-revenue reconciliation, fanout protection, Domain routing, snippet ranking, conflict matrix, permission matrix, MCP matrix, and drift scorecard.
-- Final bundle run `654298299238945`: 10/10 tasks `SUCCESS` after the corrected assertions.
+- Final bundle run `1094519938163606`: 10/10 tasks `SUCCESS` after the corrected assertions and Lab 06 coverage clarification.
 - Final full product-surface rerun refreshed the Page and produced three completed Genie answers, 220 monthly/segment rows, a completed MCP answer, and a successful owner-side grant/revoke transition. The latest machine-readable evidence is in `termontology-evidence.json`.
 - All declared Genie Space example and benchmark SQL statements were also executed directly through Statement Execution: 4/4 `SUCCEEDED` (220, 50, 1, and 1 rows respectively); the customer example is deliberately capped at 50 rows.
 - Isolated identity rerun completed at `2026-11-11T09:58:50Z`: before grant failed on missing `USE SCHEMA`; after grant returned 2 rows; after table `SELECT` revoke failed on missing `SELECT`; temporary service principal was deleted, table grants were `{}`, and warehouse ACL restoration was verified.
+- A second iteration corrected stale Domain descriptions and PowerShell backtick corruption in the published Page; the final evidence shows the Domain, Page, Genie answer, and Metric View all using the same TPC-H definition.
+- The isolated probe was rerun at `2026-11-11T15:30:22Z` after its safety guard was added; it again failed before grant, succeeded after grant, failed after revoke, and restored the warehouse ACL.
 
 ## 2026-11-11 isolated identity run
 

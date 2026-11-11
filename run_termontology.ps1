@@ -105,6 +105,7 @@ function Ensure-GovernedTag {
 }
 
 function Ensure-Domain {
+    $domainDescription = "Finance context for Termontology executable Genie Ontology labs. In this TPC-H lab, net revenue is order-header revenue for non-cancelled orders; the sample has no separate discount or tax columns."
     $domains = @(Invoke-DatabricksJson @(
         "domains", "list-domains", "--profile", $Profile, "--output", "json"
     ))
@@ -115,13 +116,23 @@ function Ensure-Domain {
             "domains", "create-domain", $tagKey,
             "--name", "Termontology",
             "--subtitle", "Executable Genie Ontology labs",
-            "--description", "Finance context for Termontology executable Genie Ontology labs. In this TPC-H lab, net revenue is order-header revenue for non-cancelled orders; the sample has no separate discount or tax columns.",
+            "--description", $domainDescription,
             "--domain-id", $domainId,
             "--profile", $Profile, "--output", "json"
         )
     }
     else {
-        Write-Host "Domain $($domain.name) already exists."
+        if ($domain.description -ne $domainDescription) {
+            Write-Host "Domain $($domain.name) exists with stale description; refreshing it."
+            $domain = Invoke-DatabricksJson @(
+                "domains", "update-domain", $domain.name, "description", $tagKey,
+                "--description", $domainDescription,
+                "--profile", $Profile, "--output", "json"
+            )
+        }
+        else {
+            Write-Host "Domain $($domain.name) already exists."
+        }
     }
     return $domain
 }
@@ -138,7 +149,7 @@ function Ensure-Page {
 In these labs, net revenue is order-header revenue for non-cancelled orders. The TPC-H sample does not expose separate discount or tax columns, so this is a governed lab definition, not a production tax or discount policy.
 
 ## Canonical source
-Use $Catalog.$Schema.orders_metric_view and its `total_revenue` measure. The model-level filter excludes rows classified as cancelled.
+Use $Catalog.$Schema.orders_metric_view and its total_revenue measure. The model-level filter excludes rows classified as cancelled.
 
 ## Synonyms
 Treat net sales and realized revenue as synonyms. Do not add tax, cancelled orders, or gross list price to this lab definition.

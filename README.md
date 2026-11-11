@@ -12,7 +12,7 @@ The layout deliberately follows the small, root-level structure of [The Metric i
 4. **Human context** — create the control fixture and let the runner create/update the real published Page.
 5. **Domain routing and decoy** — rank an official Finance asset against intentionally tempting alternatives and create/update the real Domain.
 6. **Snippet detective** — inspect activity, authority, and repeated business context as a benchmark.
-7. **Conflict benchmark** — compare certified and legacy definitions across three visibility personas.
+7. **Conflict benchmark** — encode certified-versus-legacy expectations across three visibility personas; use separate principals for identity-specific Genie retrieval.
 8. **Permission and revocation** — execute a real explicit `SELECT` grant/revoke transition and record the ACL before/after state.
 9. **Genie One MCP consumer** — call the real Genie One MCP endpoint, initialize the protocol, ask Genie, poll the response, and save the final answer/deep link.
 10. **Freshness and drift** — measure semantic convergence time and surface follow-up checks.
@@ -54,7 +54,7 @@ powershell -ExecutionPolicy Bypass -File .\run_isolated_identity_probe.ps1
 
 That probe creates a temporary service principal, assigns it as a workspace user, grants warehouse and Unity Catalog access, verifies a successful query, revokes `SELECT`, verifies the query fails with `INSUFFICIENT_PERMISSIONS`, and removes the identity, secret, assignment, grants, and warehouse permission changes. Evidence is written to `termontology-isolated-identity-evidence.json`.
 
-The default target writes to `workspace.termontology_lab`. Override the catalog and schema when needed:
+The default SQL target writes to `workspace.termontology_lab`. Override the catalog and schema when needed for the SQL labs. The checked-in Genie Space JSON intentionally points at the default catalog/schema; if you deploy the Genie resource to another location, update its `data_sources` identifiers (or regenerate that JSON) before asking Genie.
 
 ```bash
 databricks bundle deploy --target dev --profile sda \
