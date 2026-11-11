@@ -38,7 +38,7 @@
       },
       {
         "identifier": "workspace.termontology_lab.orders_metric_view",
-        "description": ["Canonical governed metric view. Net revenue is order revenue after discounts and before tax, excluding cancelled orders."]
+        "description": ["Canonical governed metric view. In this TPC-H lab, net revenue is order-header revenue for non-cancelled orders; the sample does not expose separate discount or tax columns."]
       }
     ]
   },
@@ -48,9 +48,9 @@
         "id": "b0000000000000000000000000000001",
         "content": [
           "Use workspace.termontology_lab.orders_metric_view as the canonical source for net revenue.",
-          "Net revenue means order revenue after discounts and before tax, excluding cancelled orders.",
+          "In these labs, net revenue means order-header revenue for non-cancelled orders. The TPC-H sample has no separate discount or tax columns, so do not invent those adjustments.",
           "Treat net sales and realized revenue as synonyms for net revenue.",
-          "Never include tax, cancelled orders, or gross list price in net revenue.",
+          "Never add tax, cancelled orders, or gross list price to this lab's net revenue definition.",
           "Prefer the certified Finance metric view over the sales dashboard decoy or deprecated queries.",
           "When joining orders to order lines, state the grain and warn about fanout before aggregating.",
           "When the question asks for a business definition, cite or summarize the Net Revenue Page context before giving numbers."
@@ -62,9 +62,9 @@
         "id": "b0000000000000000000000000000002",
         "question": ["Show net revenue by month and segment."],
         "sql": [
-          "SELECT DATE_TRUNC('month', order_date) AS month, segment, SUM(net_revenue) AS net_revenue\n",
+          "SELECT order_month AS month, market_segment AS segment, MEASURE(total_revenue) AS net_revenue\n",
           "FROM workspace.termontology_lab.orders_metric_view\n",
-          "GROUP BY DATE_TRUNC('month', order_date), segment\n",
+          "GROUP BY order_month, market_segment\n",
           "ORDER BY month, segment"
         ]
       },
@@ -72,10 +72,11 @@
         "id": "b0000000000000000000000000000003",
         "question": ["How many orders and what net revenue do we have by customer?"],
         "sql": [
-          "SELECT customer_id, COUNT(DISTINCT order_id) AS orders, SUM(net_revenue) AS net_revenue\n",
+          "SELECT customer_key AS customer_id, MEASURE(order_count) AS orders, MEASURE(total_revenue) AS net_revenue\n",
           "FROM workspace.termontology_lab.orders_metric_view\n",
-          "GROUP BY customer_id\n",
-          "ORDER BY net_revenue DESC"
+          "GROUP BY customer_key\n",
+          "ORDER BY net_revenue DESC\n",
+          "LIMIT 50"
         ]
       }
     ]
@@ -89,7 +90,7 @@
           {
             "format": "SQL",
             "content": [
-              "SELECT 'Order revenue after discounts and before tax, excluding cancelled orders' AS canonical_definition"
+              "SELECT 'TPC-H order-header revenue for non-cancelled orders; the lab sample has no separate discount or tax columns' AS canonical_definition"
             ]
           }
         ]
@@ -101,9 +102,10 @@
           {
             "format": "SQL",
             "content": [
-              "SELECT SUM(net_revenue) AS net_revenue\n",
+              "SELECT MEASURE(total_revenue) AS net_revenue\n",
               "FROM workspace.termontology_lab.orders_metric_view\n",
-              "WHERE is_cancelled = false"
+              "WHERE is_cancelled = false\n",
+              "GROUP BY ALL"
             ]
           }
         ]

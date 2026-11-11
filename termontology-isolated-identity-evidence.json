@@ -1,8 +1,8 @@
 ﻿{
-    "generated_at_utc":  "2026-11-11T09:20:03.6692353Z",
-    "service_principal_id":  "73067158387341",
-    "application_id":  "022e8e47-35e6-41c3-a281-b5a05bc693f6",
-    "display_name":  "termontology-revocation-probe-20261111101911",
+    "generated_at_utc":  "2026-11-11T09:58:50.8506381Z",
+    "service_principal_id":  "72567849473439",
+    "application_id":  "017a879d-7536-41e1-b615-c9bcd556fbfa",
+    "display_name":  "termontology-revocation-probe-20261111105755",
     "workspace_id":  "7474654810500477",
     "warehouse_id":  "7c640666d4d3eb61",
     "securable":  "workspace.termontology_lab.ontology_pages_fixture",
@@ -11,13 +11,13 @@
                                          "state":  "FAILED",
                                          "error":  {
                                                        "error_code":  "BAD_REQUEST",
-                                                       "message":  "[INSUFFICIENT_PERMISSIONS] Insufficient privileges:\nPrincipal \u0027termontology-revocation-probe-20261111101911\u0027 does not have USE SCHEMA on Schema \u0027workspace.termontology_lab\u0027. SQLSTATE: 42501"
+                                                       "message":  "[INSUFFICIENT_PERMISSIONS] Insufficient privileges:\nPrincipal \u0027termontology-revocation-probe-20261111105755\u0027 does not have USE SCHEMA on Schema \u0027workspace.termontology_lab\u0027. SQLSTATE: 42501"
                                                    }
                                      },
                     "catalog_grant":  {
                                           "privilege_assignments":  [
                                                                         {
-                                                                            "principal":  "022e8e47-35e6-41c3-a281-b5a05bc693f6",
+                                                                            "principal":  "017a879d-7536-41e1-b615-c9bcd556fbfa",
                                                                             "privileges":  [
                                                                                                "USE_CATALOG"
                                                                                            ]
@@ -38,7 +38,7 @@
                     "schema_grant":  {
                                          "privilege_assignments":  [
                                                                        {
-                                                                           "principal":  "022e8e47-35e6-41c3-a281-b5a05bc693f6",
+                                                                           "principal":  "017a879d-7536-41e1-b615-c9bcd556fbfa",
                                                                            "privileges":  [
                                                                                               "USE_SCHEMA"
                                                                                           ]
@@ -48,7 +48,7 @@
                     "table_grant":  {
                                         "privilege_assignments":  [
                                                                       {
-                                                                          "principal":  "022e8e47-35e6-41c3-a281-b5a05bc693f6",
+                                                                          "principal":  "017a879d-7536-41e1-b615-c9bcd556fbfa",
                                                                           "privileges":  [
                                                                                              "SELECT"
                                                                                          ]
@@ -70,9 +70,10 @@
                                          "state":  "FAILED",
                                          "error":  {
                                                        "error_code":  "BAD_REQUEST",
-                                                       "message":  "[INSUFFICIENT_PERMISSIONS] Insufficient privileges:\nPrincipal \u0027termontology-revocation-probe-20261111101911\u0027 does not have SELECT on Table \u0027workspace.termontology_lab.ontology_pages_fixture\u0027. SQLSTATE: 42501"
+                                                       "message":  "[INSUFFICIENT_PERMISSIONS] Insufficient privileges:\nPrincipal \u0027termontology-revocation-probe-20261111105755\u0027 does not have SELECT on Table \u0027workspace.termontology_lab.ontology_pages_fixture\u0027. SQLSTATE: 42501"
                                                    }
                                      }
                 },
-    "cleanup":  "service principal, secret, workspace assignment, and test grants removed"
+    "warehouse_acl_restored":  true,
+    "cleanup":  "service principal, secret, workspace assignment, test grants removed, and temporary warehouse CAN_USE restored"
 }

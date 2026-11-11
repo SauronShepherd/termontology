@@ -2,7 +2,7 @@
 
 This repository packages the practical labs from the **Termontology — Wild Databrickers** Bricking News article as one flat Databricks Declarative Automation Bundle.
 
-The layout deliberately follows the small, root-level structure of [The Metric is Mine](https://github.com/SauronShepherd/the-metric-is-mine): one `databricks.yml`, one resource include, and every notebook at the repository root. No `labs/` maze. No scavenger hunt before the first SQL cell.
+The layout deliberately follows the small, root-level structure of [The Metric is Mine](https://github.com/SauronShepherd/the-metric-is-mine): one `databricks.yml`, two small resource includes, and every notebook at the repository root. No `labs/` maze. No scavenger hunt before the first SQL cell.
 
 ## Labs
 
@@ -67,7 +67,7 @@ The job runs serially so each lab can leave evidence for the next one. The noteb
 
 ## What counts as a passing run
 
-The bundle run should finish with ten successful tasks. The full runner additionally requires: a published Page, a Domain linked to the governed tag, a bundle-managed Genie Space, three completed Genie benchmark conversations, one completed Genie One MCP response, and an ACL that is present after grant and empty after revoke. Those results are saved in `termontology-evidence.json`.
+The bundle run should finish with ten successful tasks. The full runner additionally requires: a published Page, a Domain linked to the governed tag, a bundle-managed Genie Space, three completed Genie benchmark conversations with non-empty result sets and expected source/query tokens, one completed Genie One MCP response, and an ACL that is present after grant and empty after revoke. Those results are saved in `termontology-evidence.json`.
 
 The ordinary runner records the safe owner-side ACL transition. The isolated identity probe provides the separate-principal denial test without locking the bundle owner out.
 

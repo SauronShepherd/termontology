@@ -20,6 +20,7 @@ $createdSecretId = $null
 $bearerHeaders = $null
 $grantsTouched = @()
 $warehouseAclTouched = $false
+$warehouseAclRestored = $false
 $originalWarehouseAcl = @()
 $createdIdentity = $false
 $probeServicePrincipalId = $ServicePrincipalId
@@ -224,7 +225,10 @@ finally {
         Remove-GrantSafely -SecurableType $grant.type -FullName $grant.name -Privilege $grant.privilege
     }
     if ($warehouseAclTouched) {
-        try { Set-WarehouseAcl -AccessControlList $originalWarehouseAcl }
+        try {
+            Set-WarehouseAcl -AccessControlList $originalWarehouseAcl
+            $warehouseAclRestored = $true
+        }
         catch { Write-Host "Cleanup warning restoring SQL Warehouse permissions: $($_.Exception.Message)" }
     }
     $previousPreference = $ErrorActionPreference
@@ -252,7 +256,8 @@ $evidence = [ordered]@{
     warehouse_id = $WarehouseId
     securable = $tableName
     results = $results
-    cleanup = "service principal, secret, workspace assignment, and test grants removed"
+    warehouse_acl_restored = $warehouseAclRestored
+    cleanup = "service principal, secret, workspace assignment, test grants removed, and temporary warehouse CAN_USE restored"
 }
 $evidence | ConvertTo-Json -Depth 30 | Set-Content -LiteralPath $EvidencePath -Encoding utf8
 $evidence | ConvertTo-Json -Depth 30

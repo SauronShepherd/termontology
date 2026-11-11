@@ -115,7 +115,7 @@ function Ensure-Domain {
             "domains", "create-domain", $tagKey,
             "--name", "Termontology",
             "--subtitle", "Executable Genie Ontology labs",
-            "--description", "Finance context for Termontology executable Genie Ontology labs. Canonical metric: net revenue after discounts before tax, excluding cancelled orders.",
+            "--description", "Finance context for Termontology executable Genie Ontology labs. In this TPC-H lab, net revenue is order-header revenue for non-cancelled orders; the sample has no separate discount or tax columns.",
             "--domain-id", $domainId,
             "--profile", $Profile, "--output", "json"
         )
@@ -135,13 +135,13 @@ function Ensure-Page {
     $pageBody = @"
 # Net Revenue
 
-Net revenue is order revenue after discounts and before tax, excluding cancelled orders.
+In these labs, net revenue is order-header revenue for non-cancelled orders. The TPC-H sample does not expose separate discount or tax columns, so this is a governed lab definition, not a production tax or discount policy.
 
 ## Canonical source
-Use $Catalog.$Schema.orders_metric_view and its `total_revenue` measure.
+Use $Catalog.$Schema.orders_metric_view and its `total_revenue` measure. The model-level filter excludes rows classified as cancelled.
 
 ## Synonyms
-Treat net sales and realized revenue as synonyms. Do not include tax, cancelled orders, or gross list price.
+Treat net sales and realized revenue as synonyms. Do not add tax, cancelled orders, or gross list price to this lab definition.
 "@
 
     $pagePayload = @{
@@ -253,6 +253,33 @@ function Run-GenieBenchmarks {
             "--profile", $Profile, "--output", "json", "--timeout", "5m"
         )
     }
+
+    $requiredQueryTokens = @(
+        @("ontology_pages_fixture"),
+        @("orders_metric_view", "MEASURE"),
+        @("orders_and_lines_metric_view", "MEASURE")
+    )
+    for ($i = 0; $i -lt $results.Count; $i++) {
+        $result = $results[$i]
+        if ($result.status -ne "COMPLETED") {
+            throw "Genie benchmark $($i + 1) did not complete: $($result.status)"
+        }
+        $queryAttachment = @($result.attachments | Where-Object {
+            $_.PSObject.Properties.Name -contains "query"
+        }) | Select-Object -First 1
+        if ($null -eq $queryAttachment) {
+            throw "Genie benchmark $($i + 1) completed without a query attachment."
+        }
+        $queryText = [string]$queryAttachment.query.query
+        foreach ($token in $requiredQueryTokens[$i]) {
+            if ($queryText -notlike "*$token*") {
+                throw "Genie benchmark $($i + 1) query did not contain expected token '$token'."
+            }
+        }
+        if ([int]$result.query_result.row_count -le 0) {
+            throw "Genie benchmark $($i + 1) returned no rows."
+        }
+    }
     return $results
 }
 
@@ -329,6 +356,9 @@ function Run-McpBenchmark {
     if ($state.status -eq "in_progress") {
         throw "Genie One MCP benchmark exceeded the five-minute polling window."
     }
+    if ($state.status -ne "completed") {
+        throw "Genie One MCP benchmark ended in unexpected state '$($state.status)'."
+    }
 
     return [ordered]@{
         endpoint = $endpoint
@@ -366,6 +396,18 @@ function Run-PermissionTransition {
         "grants", "get", "table", $securable,
         "--principal", $principal, "--profile", $Profile, "--output", "json"
     )
+
+    $grantPrivileges = @($afterGrant.privilege_assignments | Where-Object {
+        $_.principal -eq $principal -and $_.privileges -contains "SELECT"
+    })
+    if ($grantPrivileges.Count -eq 0) {
+        throw "The explicit SELECT grant was not visible in the post-grant ACL."
+    }
+    $afterRevokeProperties = @($afterRevoke.PSObject.Properties | ForEach-Object { $_.Name })
+    if ($afterRevokeProperties -contains "privilege_assignments" -and
+        @($afterRevoke.privilege_assignments).Count -ne 0) {
+        throw "The explicit SELECT privilege remained in the post-revoke ACL."
+    }
 
     return [ordered]@{
         principal = $principal
