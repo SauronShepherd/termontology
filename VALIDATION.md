@@ -20,6 +20,7 @@
 - [x] Three Genie conversations completed with real SQL/answer attachments.
 - [x] Genie One MCP initialized, asked, polled, and completed.
 - [x] Explicit `SELECT` grant/revoke transition verified through Unity Catalog grants.
+- [x] Isolated service-principal probe verified query success before revoke and `INSUFFICIENT_PERMISSIONS` after revoke.
 
 ## 2026-11-10 workspace run
 
@@ -34,7 +35,16 @@
 - Created Metric Views: `orders_metric_view`, `orders_and_lines_metric_view`, `orders_discount_metric_view`.
 - Ontology resources: governed tag `termontology_domain`, Domain `domains/termontology`, published Page `pages/da9d744f-6fba-4585-bd48-663c43d32233`, Genie Space `01f1dd34b4451031b9dd448de3b0673c`.
 - Evidence: `termontology-evidence.json` contains the Domain, Page, Genie, MCP, and permission API responses from the full runner.
+- Isolated evidence: `termontology-isolated-identity-evidence.json` contains the separate-principal before/after SQL results.
 
 ## Interpretation boundary
 
-A green SQL job proves that the fixtures and deterministic controls ran. The full runner goes further and proves the real product-surface calls. The permission transition still needs a separate account-level disposable identity for a genuine negative-access test; the current `sda` caller owns the lab assets, so the runner explicitly does not claim that denial test.
+A green SQL job proves that the fixtures and deterministic controls ran. The full runner proves the real product-surface calls, and the isolated identity probe proves the negative-access path using a temporary service principal that is removed during cleanup.
+
+## 2026-11-11 isolated identity run
+
+- Probe: `run_isolated_identity_probe.ps1` with account profile `ACCOUNT-d17e8191-3d30-4d7f-aa14-e84f2cf6aef4`.
+- Before grant: query failed with `INSUFFICIENT_PERMISSIONS` because the probe principal lacked `USE SCHEMA`.
+- After grants: query succeeded and returned `2` rows from `workspace.termontology_lab.ontology_pages_fixture`.
+- After revoking `SELECT`: query failed with `INSUFFICIENT_PERMISSIONS` on the table.
+- Cleanup: service principal, OAuth secret, workspace assignment, catalog/schema/table grants, and temporary warehouse `CAN_USE` permission removed/restored.

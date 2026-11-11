@@ -26,7 +26,7 @@ The SQL job is still the reproducible control layer, but the root-level runner n
 - A SQL Warehouse with permission to run notebook tasks.
 - Unity Catalog access to `samples.tpch`.
 - Permission to create the lab schema and tables. Lab 01 additionally requires Metric View support and privileges.
-- A disposable test identity/group for Lab 07. Do not test revocation by locking yourself out of the workspace.
+- Account-level admin access if you want the isolated identity probe; it creates and removes its own temporary service principal.
 
 ## Validate, deploy, and run
 
@@ -46,6 +46,14 @@ powershell -ExecutionPolicy Bypass -File .\run_termontology.ps1 `
 
 The runner is idempotent for the `termontology_domain` tag, `domains/termontology`, the `Net Revenue` Page, and the bundle-managed Genie Space. It writes the machine-readable proof to `termontology-evidence.json`.
 
+To prove denial from a genuinely separate identity, run the account-level probe after authenticating the account profile:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\run_isolated_identity_probe.ps1
+```
+
+That probe creates a temporary service principal, assigns it as a workspace user, grants warehouse and Unity Catalog access, verifies a successful query, revokes `SELECT`, verifies the query fails with `INSUFFICIENT_PERMISSIONS`, and removes the identity, secret, assignment, grants, and warehouse permission changes. Evidence is written to `termontology-isolated-identity-evidence.json`.
+
 The default target writes to `workspace.termontology_lab`. Override the catalog and schema when needed:
 
 ```bash
@@ -61,6 +69,6 @@ The job runs serially so each lab can leave evidence for the next one. The noteb
 
 The bundle run should finish with ten successful tasks. The full runner additionally requires: a published Page, a Domain linked to the governed tag, a bundle-managed Genie Space, three completed Genie benchmark conversations, one completed Genie One MCP response, and an ACL that is present after grant and empty after revoke. Those results are saved in `termontology-evidence.json`.
 
-The permission lab deliberately does not pretend that revoking the bundle owner's access is a negative-access test. To prove denial, rerun the same ACL transition with an account-level disposable identity; the workspace profile used here is not authorized to provision account-level principals.
+The ordinary runner records the safe owner-side ACL transition. The isolated identity probe provides the separate-principal denial test without locking the bundle owner out.
 
 The default warehouse used during local validation was the available `sda` X-Small warehouse; pass its ID explicitly rather than hiding a workspace-specific ID in source control.
