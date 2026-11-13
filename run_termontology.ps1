@@ -106,10 +106,17 @@ function Ensure-GovernedTag {
 
 function Ensure-Domain {
     $domainDescription = "Finance context for Termontology executable Genie Ontology labs. In this TPC-H lab, net revenue is order-header revenue for non-cancelled orders; the sample has no separate discount or tax columns."
+    # ConvertFrom-Json can arrive as one nested array when the helper is
+    # called from a function. Pipe it through the pipeline once so each domain
+    # is a scalar object before filtering.
     $domains = @(Invoke-DatabricksJson @(
         "domains", "list-domains", "--profile", $Profile, "--output", "json"
-    ))
-    $domain = $domains | Where-Object { $_.tag_key -eq $tagKey } | Select-Object -First 1
+    ) | ForEach-Object { $_ })
+    # Force a scalar here. PowerShell can preserve a one-element collection
+    # returned by ConvertFrom-Json, and `$domain.name` would then concatenate
+    # every matching name into an invalid resource path.
+    $matchingDomains = @($domains | Where-Object { $_.tag_key -eq $tagKey })
+    $domain = if ($matchingDomains.Count -gt 0) { $matchingDomains[0] } else { $null }
     if ($null -eq $domain) {
         Write-Host "Creating Domain $domainId..."
         $domain = Invoke-DatabricksJson @(
@@ -122,7 +129,18 @@ function Ensure-Domain {
         )
     }
     else {
-        if ($domain.description -ne $domainDescription) {
+        # The Domains list response is not consistent across workspace/API
+        # versions: older responses include description, while newer ones may
+        # omit it. Treat a missing description as stale and refresh it through
+        # the documented update endpoint instead of letting StrictMode abort
+        # on a missing JSON property.
+        $domainDescriptionValue = if ($domain.PSObject.Properties.Name -contains "description") {
+            [string]$domain.description
+        }
+        else {
+            $null
+        }
+        if ($domainDescriptionValue -ne $domainDescription) {
             Write-Host "Domain $($domain.name) exists with stale description; refreshing it."
             $domain = Invoke-DatabricksJson @(
                 "domains", "update-domain", $domain.name, "description", $tagKey,
@@ -427,7 +445,7 @@ function Run-PermissionTransition {
         after_grant = $afterGrant
         revoke_response = $revokeResponse
         after_revoke = $afterRevoke
-        limitation = "This proves the real ACL transition. It does not claim a negative access test because the current caller is the bundle owner; use a disposable account-level identity for that isolation test."
+        limitation = "This proves the owner-side ACL transition. It does not impersonate a second identity; run run_isolated_identity_probe.ps1 to verify denial with a disposable account-level service principal."
     }
 }
 

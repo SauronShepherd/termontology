@@ -1,5 +1,5 @@
 ﻿{
-    "generated_at_utc":  "2026-11-11T15:34:06.1793995Z",
+    "generated_at_utc":  "2026-11-13T05:11:41.1962758Z",
     "profile":  "sda",
     "warehouse_id":  "7c640666d4d3eb61",
     "catalog":  "workspace",
@@ -27,15 +27,15 @@
                  "description":  "Canonical Finance definition used by the Termontology labs.",
                  "state":  "PUBLISHED",
                  "create_time":  "2026-11-10T18:27:56.084Z",
-                 "update_time":  "2026-11-11T15:30:43.179Z",
+                 "update_time":  "2026-11-13T05:08:07.089Z",
                  "owner_ids":  [
                                    "78190839190880"
                                ]
              },
     "genie_space_id":  "01f1dd34b4451031b9dd448de3b0673c",
     "sql_job_run":  {
-                        "run_id":  1094519938163606,
-                        "run_page_url":  "https://dbc-916267ef-3b9b.cloud.databricks.com/?o=7474654810500477#job/295367565436404/run/1094519938163606",
+                        "run_id":  204846339857569,
+                        "run_page_url":  "https://dbc-916267ef-3b9b.cloud.databricks.com/?o=7474654810500477#job/295367565436404/run/204846339857569",
                         "life_cycle_state":  "TERMINATED",
                         "result_state":  "SUCCESS",
                         "tasks":  [
@@ -95,17 +95,17 @@
                              {
                                  "attachments":  [
                                                      {
-                                                         "attachment_id":  "01f1dde522121cd9aa6002e0e331c6b3",
+                                                         "attachment_id":  "01f1df20769b15c887e3e8990417d74f",
                                                          "query":  {
-                                                                       "description":  "You want to see the total number of orders and the total net revenue for each customer, ranked by net revenue, showing only the top 50 customers.",
-                                                                       "query":  "SELECT\n  `term`,\n  `definition`,\n  `synonyms`,\n  `owner`,\n  `source_asset`,\n  `excludes`,\n  `domain`\nFROM `workspace`.`termontology_lab`.`ontology_pages_fixture`\nWHERE `term` ILIKE \u0027%net revenue%\u0027\n   OR `synonyms` ILIKE \u0027%net revenue%\u0027",
+                                                                       "description":  "You want to see the canonical definition of net revenue along with related details such as synonyms, owner, source asset, exclusions, and domain from the ontology pages fixture.",
+                                                                       "query":  "SELECT `term`, `definition`, `synonyms`, `owner`, `source_asset`, `excludes`, `domain`\nFROM `workspace`.`termontology_lab`.`ontology_pages_fixture`\nWHERE `term` ILIKE \u0027%net revenue%\u0027",
                                                                        "query_result_metadata":  {
                                                                                                      "row_count":  1
                                                                                                  },
-                                                                       "statement_id":  "01f1dde5-2220-1f91-9cd2-924ef58f6752",
+                                                                       "statement_id":  "01f1df20-76a5-194a-8ea2-25cf93d91f87",
                                                                        "thoughts":  [
                                                                                         {
-                                                                                            "content":  "You want to see the total number of orders and the total net revenue for each customer, ranked by net revenue, showing only the top 50 customers.",
+                                                                                            "content":  "You want to see the canonical definition of net revenue along with related details such as synonyms, owner, source asset, exclusions, and domain from the ontology pages fixture.",
                                                                                             "thought_type":  "THOUGHT_TYPE_DESCRIPTION"
                                                                                         },
                                                                                         {
@@ -113,38 +113,38 @@
                                                                                             "thought_type":  "THOUGHT_TYPE_DATA_SOURCING"
                                                                                         },
                                                                                         {
-                                                                                            "content":  "- Retrieve the customer identifier as customer_id.\n- Calculate the total number of orders for each customer.\n- Calculate the total net revenue for each customer.\n- Rank customers by their total net revenue in descending order.\n- Limit the results to the top 50 customers by net revenue.",
+                                                                                            "content":  "- Retrieve the term and its definition related to net revenue from the ontology pages fixture.\n- Include additional context such as synonyms, owner, source asset, exclusions, and domain for comprehensive understanding.\n- Filter the results to only include entries where the term matches \u0027net revenue\u0027 in a case-insensitive manner.",
                                                                                             "thought_type":  "THOUGHT_TYPE_STEPS"
                                                                                         }
                                                                                     ]
                                                                    }
                                                      },
                                                      {
-                                                         "attachment_id":  "01f1dde523011963aeab2fd922a3bb94",
+                                                         "attachment_id":  "01f1df20776a11dda870e946c7fc5126",
                                                          "suggested_questions":  {
                                                                                      "questions":  [
-                                                                                                       "What is the official asset name for net revenue in the ontology domain candidates?",
-                                                                                                       "Can you show the net revenue by month and market segment from the canonical orders metric view?",
-                                                                                                       "What are the synonyms and exclusions related to net revenue in the ontology pages fixture?"
+                                                                                                       "What is the certified asset for net revenue in the finance domain?",
+                                                                                                       "Can you show net revenue by month and market segment?",
+                                                                                                       "How many orders and what net revenue do we have by customer?"
                                                                                                    ]
                                                                                  }
                                                      },
                                                      {
                                                          "text":  {
-                                                                      "content":  "The canonical definition of **net revenue** is **TPC-H order-header revenue for non-cancelled orders**, and this lab sample has **no separate discount or tax columns**. Use **workspace.termontology_lab.orders_metric_view** as the source asset; the Finance Data Office lists **net sales** and **realized revenue** as synonyms and explicitly excludes **cancelled orders** and **invented tax or discount adjustments**.",
+                                                                      "content":  "The canonical definition of **net revenue** is **TPC-H order-header revenue for non-cancelled orders**, and this lab sample has **no separate discount or tax columns**. Use the asset **orders_metric_view**; the term is owned by **Finance Data Office**, the synonyms are **net sales** and **realized revenue**, and the definition explicitly excludes **cancelled orders** and **invented tax or discount adjustments**.",
                                                                       "purpose":  "TEXT_ATTACHMENT_PURPOSE_ANSWER"
                                                                   }
                                                      }
                                                  ],
                                  "content":  "What is the canonical definition of net revenue, and which asset should I use?",
-                                 "conversation_id":  "01f1dde51e95150dafad3182ad417558",
-                                 "created_timestamp":  1794411155706,
-                                 "id":  "01f1dde51eac1b70a11fa9f38dae1373",
-                                 "last_updated_timestamp":  1794411169360,
-                                 "message_id":  "01f1dde51eac1b70a11fa9f38dae1373",
+                                 "conversation_id":  "01f1df20746515559ad0b9840bd046fd",
+                                 "created_timestamp":  1794546591069,
+                                 "id":  "01f1df207471118daf404fd3eba8bf80",
+                                 "last_updated_timestamp":  1794546600446,
+                                 "message_id":  "01f1df207471118daf404fd3eba8bf80",
                                  "query_result":  {
                                                       "row_count":  1,
-                                                      "statement_id":  "01f1dde5-2220-1f91-9cd2-924ef58f6752"
+                                                      "statement_id":  "01f1df20-76a5-194a-8ea2-25cf93d91f87"
                                                   },
                                  "space_id":  "01f1dd34b4451031b9dd448de3b0673c",
                                  "status":  "COMPLETED",
@@ -153,14 +153,14 @@
                              {
                                  "attachments":  [
                                                      {
-                                                         "attachment_id":  "01f1dde52cae12a8bdc40f4ca7157bdb",
+                                                         "attachment_id":  "01f1df207eba180ebefd05fb3c00c36b",
                                                          "query":  {
                                                                        "description":  "You want to see the net revenue broken down by each month and market segment.",
                                                                        "query":  "SELECT\n  `order_month` AS `month`,\n  `market_segment` AS `segment`,\n  MEASURE(`total_revenue`) AS `net_revenue`\nFROM `workspace`.`termontology_lab`.`orders_metric_view`\nWHERE `order_month` IS NOT NULL\n  AND `market_segment` IS NOT NULL\nGROUP BY ALL\nORDER BY `month` ASC, `segment` ASC",
                                                                        "query_result_metadata":  {
                                                                                                      "row_count":  220
                                                                                                  },
-                                                                       "statement_id":  "01f1dde5-2cb7-1ed7-8866-83cb6064eeff",
+                                                                       "statement_id":  "01f1df20-7ec4-1312-9e58-5ff97a239d55",
                                                                        "thoughts":  [
                                                                                         {
                                                                                             "content":  "You want to see the net revenue broken down by each month and market segment.",
@@ -171,17 +171,16 @@
                                                                                             "thought_type":  "THOUGHT_TYPE_DATA_SOURCING"
                                                                                         },
                                                                                         {
-                                                                                            "content":  "- Retrieve the order month and market segment for each order.\n- Calculate the total net revenue for each combination of month and segment.\n- Group the results by month and segment to get the net revenue per group.\n- Order the results chronologically by month and alphabetically by segment.",
+                                                                                            "content":  "- Retrieve the order month and market segment for each order.\n- Calculate the total net revenue for each combination of month and segment.\n- Group the results by month and segment to get the net revenue per group.\n- Sort the results by month and segment in ascending order.",
                                                                                             "thought_type":  "THOUGHT_TYPE_STEPS"
                                                                                         }
                                                                                     ]
                                                                    }
                                                      },
                                                      {
-                                                         "attachment_id":  "01f1dde52d90132db31910276eefdb82",
+                                                         "attachment_id":  "01f1df207f6e1f4aa4b1ee5e8e16577b",
                                                          "suggested_questions":  {
                                                                                      "questions":  [
-                                                                                                       "What is the trend of net revenue over the last 12 months for each market segment?",
                                                                                                        "Can you show the top 3 market segments by net revenue for each month?",
                                                                                                        "What is the average order value by month and segment?"
                                                                                                    ]
@@ -194,21 +193,21 @@
                                                                   }
                                                      },
                                                      {
-                                                         "attachment_id":  "01f1dde52f5a1d97bc1fe8c20a147add",
+                                                         "attachment_id":  "01f1df20810412a7ad4e9eb57ff8f061",
                                                          "viz":  {
-                                                                     "query_attachment_id":  "01f1dde52cae12a8bdc40f4ca7157bdb"
+                                                                     "query_attachment_id":  "01f1df207eba180ebefd05fb3c00c36b"
                                                                  }
                                                      }
                                                  ],
                                  "content":  "Show net revenue by month and segment, using the canonical metric definition.",
-                                 "conversation_id":  "01f1dde52ad910b5b0aa7708b2a03716",
-                                 "created_timestamp":  1794411176194,
-                                 "id":  "01f1dde52ae3104c9aff9b064a1589c5",
-                                 "last_updated_timestamp":  1794411188266,
-                                 "message_id":  "01f1dde52ae3104c9aff9b064a1589c5",
+                                 "conversation_id":  "01f1df207cd81cf7b80bce34123b23ba",
+                                 "created_timestamp":  1794546605278,
+                                 "id":  "01f1df207ce9137c8efee6bc60308921",
+                                 "last_updated_timestamp":  1794546615615,
+                                 "message_id":  "01f1df207ce9137c8efee6bc60308921",
                                  "query_result":  {
                                                       "row_count":  220,
-                                                      "statement_id":  "01f1dde5-2cb7-1ed7-8866-83cb6064eeff"
+                                                      "statement_id":  "01f1df20-7ec4-1312-9e58-5ff97a239d55"
                                                   },
                                  "space_id":  "01f1dd34b4451031b9dd448de3b0673c",
                                  "status":  "COMPLETED",
@@ -217,17 +216,17 @@
                              {
                                  "attachments":  [
                                                      {
-                                                         "attachment_id":  "01f1dde537061e0893810d2c00800782",
+                                                         "attachment_id":  "01f1df2089741fe787124ea5864a2233",
                                                          "query":  {
-                                                                       "description":  "You want to see the count of orders, total order header revenue, and total line extended price for each order status, to understand the fanout risk when joining orders to order lines.",
-                                                                       "query":  "SELECT\n  `order_status`,\n  MEASURE(`order_count`) AS `order_count`,\n  MEASURE(`order_header_revenue`) AS `order_header_revenue`,\n  MEASURE(`line_extended_price`) AS `line_extended_price`\nFROM `workspace`.`termontology_lab`.`orders_and_lines_metric_view`\nWHERE `order_status` IS NOT NULL\nGROUP BY ALL\nORDER BY `order_status` ASC",
+                                                                       "description":  "You want to see the total number of orders, the total order-header revenue, and the total line extended price, all aggregated at the combined grain of orders and order lines.",
+                                                                       "query":  "SELECT MEASURE(`order_count`) AS `order_count`, MEASURE(`order_header_revenue`) AS `order_header_revenue`, MEASURE(`line_extended_price`) AS `line_extended_price`\nFROM `workspace`.`termontology_lab`.`orders_and_lines_metric_view`\nGROUP BY ALL",
                                                                        "query_result_metadata":  {
-                                                                                                     "row_count":  3
+                                                                                                     "row_count":  1
                                                                                                  },
-                                                                       "statement_id":  "01f1dde5-3710-1218-9c8a-e163c0ff3e7b",
+                                                                       "statement_id":  "01f1df20-897e-121f-b16e-0fae3f058f58",
                                                                        "thoughts":  [
                                                                                         {
-                                                                                            "content":  "You want to see the count of orders, total order header revenue, and total line extended price for each order status, to understand the fanout risk when joining orders to order lines.",
+                                                                                            "content":  "You want to see the total number of orders, the total order-header revenue, and the total line extended price, all aggregated at the combined grain of orders and order lines.",
                                                                                             "thought_type":  "THOUGHT_TYPE_DESCRIPTION"
                                                                                         },
                                                                                         {
@@ -235,38 +234,38 @@
                                                                                             "thought_type":  "THOUGHT_TYPE_DATA_SOURCING"
                                                                                         },
                                                                                         {
-                                                                                            "content":  "- Retrieve order status for each record.\n- Calculate the total number of orders for each order status.\n- Calculate the total order header revenue for each order status.\n- Calculate the total line extended price for each order status.\n- Group the results by order status and order them ascendingly.",
+                                                                                            "content":  "- Retrieve the total count of orders.\n- Retrieve the total order-header revenue, which is repeated for each order line.\n- Retrieve the total extended price for all order lines.\n- Aggregate these metrics at the combined grain of orders and order lines to illustrate the fanout risk when joining orders to order lines.",
                                                                                             "thought_type":  "THOUGHT_TYPE_STEPS"
                                                                                         }
                                                                                     ]
                                                                    }
                                                      },
                                                      {
-                                                         "attachment_id":  "01f1dde537f71f8a90fa81adb5428849",
+                                                         "attachment_id":  "01f1df208a591249abcbc9041ba0dc89",
                                                          "suggested_questions":  {
                                                                                      "questions":  [
-                                                                                                       "What is the total net revenue and order count by order status?",
-                                                                                                       "Can you show the average order value by market segment and month?",
-                                                                                                       "What is the distribution of orders and revenue by customer?"
+                                                                                                       "What is the total number of orders and total net revenue by order status?",
+                                                                                                       "Can you show the average order value and total revenue by market segment?",
+                                                                                                       "What is the monthly trend of order counts and net revenue?"
                                                                                                    ]
                                                                                  }
                                                      },
                                                      {
                                                          "text":  {
-                                                                      "content":  "The safe grain is **one row per order** for order counts and order-header revenue, because joining orders to order lines can multiply an order across its lines and overstate order-level totals. In the joined view shown here, line-level value is consistently higher than order-header revenue in every status, which illustrates that order lines are a different grain: **F** has **3,654,501** orders with **549.18B** in order-header revenue vs **555.85B** at the line level, **O** has **3,654,310** orders with **548.92B** vs **555.58B**, and **P** has **191,189** orders with **35.33B** vs **35.76B**; across all 3 statuses, line totals exceed order-header totals, reinforcing that order-level metrics should be aggregated at the **order** grain before any line-level join.",
+                                                                      "content":  "The result is aggregated at a mixed **orders-and-lines** level, which creates fanout risk because **order_count = 7,500,000**, **order_header_revenue = 1,133,439,215,246.25**, and **line_extended_price = 1,147,191,013,439.20** are shown together after joining orders to lines. The safe grain for order-level revenue is **one row per order** using the certified orders metric view, because order-header revenue should be summarized from orders before any line-level join; in this result, **line_extended_price** is higher than **order_header_revenue** by **13,751,798,192.95**, which highlights that order-level and line-level amounts are not interchangeable.",
                                                                       "purpose":  "TEXT_ATTACHMENT_PURPOSE_ANSWER"
                                                                   }
                                                      }
                                                  ],
                                  "content":  "Explain the fanout risk when joining orders to order lines, and show the safe grain.",
-                                 "conversation_id":  "01f1dde5339a1635a2af6b7872b58554",
-                                 "created_timestamp":  1794411190888,
-                                 "id":  "01f1dde533a5122ab34df29676567081",
-                                 "last_updated_timestamp":  1794411207728,
-                                 "message_id":  "01f1dde533a5122ab34df29676567081",
+                                 "conversation_id":  "01f1df2085901752b809312b72be5f86",
+                                 "created_timestamp":  1794546619862,
+                                 "id":  "01f1df20859a1a5694724602fcb2788b",
+                                 "last_updated_timestamp":  1794546635579,
+                                 "message_id":  "01f1df20859a1a5694724602fcb2788b",
                                  "query_result":  {
-                                                      "row_count":  3,
-                                                      "statement_id":  "01f1dde5-3710-1218-9c8a-e163c0ff3e7b"
+                                                      "row_count":  1,
+                                                      "statement_id":  "01f1df20-897e-121f-b16e-0fae3f058f58"
                                                   },
                                  "space_id":  "01f1dd34b4451031b9dd448de3b0673c",
                                  "status":  "COMPLETED",
@@ -290,7 +289,7 @@
                                                                                "name":  "genie_chat",
                                                                                "version":  "1.0.0"
                                                                            },
-                                                            "instructions":  "Answer natural-language data questions over the user\u0027s Databricks workspace. Use `genie_ask` to start a question and `genie_poll_response` to retrieve the answer. Best for any question about enterprise data, tables, SQL, or dashboards."
+                                                            "instructions":  "Answer natural-language data questions over the user\u0027s Databricks workspace. Best for any question about enterprise data, tables, SQL, or dashboards."
                                                         }
                                          },
                           "ask":  {
@@ -300,13 +299,13 @@
                                                      "content":  [
                                                                      {
                                                                          "type":  "text",
-                                                                         "text":  "{\"response_id\":\"754944fbd7404aa0a46696ca83a39dcd\",\"conversation_id\":\"f117b286d0554c4989ce449b1b173eb9\",\"status\":\"in_progress\"}"
+                                                                         "text":  "{\"response_id\":\"25352428d637433db6e4113fc1d6c92a\",\"conversation_id\":\"7aeb922b5f6043138097b1d64a448c47\",\"status\":\"in_progress\"}"
                                                                      }
                                                                  ],
                                                      "isError":  false,
                                                      "structuredContent":  {
-                                                                               "response_id":  "754944fbd7404aa0a46696ca83a39dcd",
-                                                                               "conversation_id":  "f117b286d0554c4989ce449b1b173eb9",
+                                                                               "response_id":  "25352428d637433db6e4113fc1d6c92a",
+                                                                               "conversation_id":  "7aeb922b5f6043138097b1d64a448c47",
                                                                                "status":  "in_progress"
                                                                            }
                                                  }
@@ -318,16 +317,16 @@
                                                       "content":  [
                                                                       {
                                                                           "type":  "text",
-                                                                          "text":  "\u003c!-- agent: Genie has finished. Your reply MUST include the [Explore in Databricks](url) link rendered verbatim as a markdown link â do not paraphrase it. Also include any other cited artifact links from the body, and bold the key numbers. --\u003e\n\n**Status:** completed\n\n\u003cdetails\u003e\u003csummary\u003eGenie\u0027s reasoning\u003c/summary\u003e\n\nGenie: none â a definitional lookup; re-reading the glossary page to confirm current content.\n\n\u003c/details\u003e\n\n## Net revenue: the canonical definition\n\n**Net revenue is order-header revenue for orders that weren\u0027t cancelled.** [Net Revenue](https://dbc-916267ef-3b9b.cloud.databricks.com/one/discover/pages/da9d744f-6fba-4585-bd48-663c43d32233?isDbOne=true\u0026utm_source=one-chat\u0026o=7474654810500477)\n\n- **Where to get it:** Use the `total_revenue` measure in `workspace.termontology_lab.orders_metric_view`. The view already filters out cancelled orders, so you don\u0027t need to add that filter yourself. [Net Revenue](https://dbc-916267ef-3b9b.cloud.databricks.com/one/discover/pages/da9d744f-6fba-4585-bd48-663c43d32233?isDbOne=true\u0026utm_source=one-chat\u0026o=7474654810500477)\n- **Other names:** \"Net sales\" and \"realized revenue\" mean the same thing.\n- **What\u0027s left out:** Tax, cancelled orders and gross list price.\n- **Limits:** The sample data has no separate discount or tax columns. So this is a fixed definition for the labs, not a real policy on how to handle tax or discounts.\n\n**Keep in mind:**\n- The glossary page calls itself the canonical Finance definition for the Termontology labs. But it isn\u0027t marked **Certified**, so no one has formally approved it.\n- The definition is the same as when you asked earlier today. [Earlier net revenue lookup](https://dbc-916267ef-3b9b.cloud.databricks.com/one/chat/threads/647ca555056e42a8810ca448cb6a6f11?o=7474654810500477)\n- Another view, `workspace.metric_views_lab.orders_metric_view`, also has a `total_revenue` measure. It\u0027s described as order-header total price, with no mention of leaving out cancelled orders. The glossary page doesn\u0027t point to it, so don\u0027t use it for net revenue. [workspace.metric_views_lab.orders_metric_view](https://dbc-916267ef-3b9b.cloud.databricks.com/explore/data/workspace/metric_views_lab/orders_metric_view?isDbOne=true\u0026utm_source=one-chat\u0026o=7474654810500477)\n- The Genie space [Termontology â Net Revenue Heist](https://dbc-916267ef-3b9b.cloud.databricks.com/genie/rooms/01f1dd34b4451031b9dd448de3b0673c?isDbOne=true\u0026utm_source=one-chat\u0026o=7474654810500477) includes the approved view, so you can ask it for actual net revenue numbers.\n\n[Explore in Databricks](https://dbc-916267ef-3b9b.cloud.databricks.com/one/chat/threads/f117b286d0554c4989ce449b1b173eb9?o=7474654810500477\u0026utm_source=genie_chat_mcp)\n\n\u003c!-- agent: Tool-call IDs for your follow-up Genie tool calls; not user-facing â do not repeat them in your reply.\n- `conversation_id`: `f117b286d0554c4989ce449b1b173eb9`\n- `response_id`: `754944fbd7404aa0a46696ca83a39dcd`\n--\u003e"
+                                                                          "text":  "\u003c!-- agent: Genie has finished. Your reply MUST include the [Explore in Databricks](url) link rendered verbatim as a markdown link â do not paraphrase it. Also include any other cited artifact links from the body, and bold the key numbers. --\u003e\n\n**Status:** completed\n\n\u003cdetails\u003e\u003csummary\u003eGenie\u0027s reasoning\u003c/summary\u003e\n\nRe-reading the glossary page to confirm the definition is still current.\n\n\u003c/details\u003e\n\n## What net revenue means\n\n**Net revenue is order-header revenue for orders that weren\u0027t cancelled.** [Net Revenue](https://dbc-916267ef-3b9b.cloud.databricks.com/one/discover/pages/da9d744f-6fba-4585-bd48-663c43d32233?isDbOne=true\u0026utm_source=one-chat\u0026o=7474654810500477)\n\n- **Where to get it:** Use the `total_revenue` measure in `workspace.termontology_lab.orders_metric_view`. That view already removes cancelled orders, so you don\u0027t need to filter them out yourself. [Net Revenue](https://dbc-916267ef-3b9b.cloud.databricks.com/one/discover/pages/da9d744f-6fba-4585-bd48-663c43d32233?isDbOne=true\u0026utm_source=one-chat\u0026o=7474654810500477)\n- **Other names for it:** Net sales and realized revenue mean the same thing.\n- **What it doesn\u0027t include:** Tax, cancelled orders and gross list price.\n- **Limits:** The sample data (TPC-H) has no separate discount or tax columns. So this is a fixed definition for the labs, not a real policy for handling tax or discounts.\n\n**Keep in mind:**\n- The glossary page calls itself the main Finance definition for the Termontology labs. But it isn\u0027t marked **Certified**, so no one has formally approved it.\n- The definition is the same as when you last asked. [Earlier net revenue lookup](https://dbc-916267ef-3b9b.cloud.databricks.com/one/chat/threads/fcb0a866b7a3473e9858610021a33544?o=7474654810500477)\n- A view with a similar name, `workspace.metric_views_lab.orders_metric_view`, also has a `total_revenue` measure. The glossary doesn\u0027t list it as the source, so don\u0027t use it for net revenue.\n\n[Explore in Databricks](https://dbc-916267ef-3b9b.cloud.databricks.com/one/chat/threads/7aeb922b5f6043138097b1d64a448c47?o=7474654810500477\u0026utm_source=genie_chat_mcp)\n\n\u003c!-- agent: Tool-call IDs for your follow-up Genie tool calls; not user-facing â do not repeat them in your reply.\n- `conversation_id`: `7aeb922b5f6043138097b1d64a448c47`\n- `response_id`: `25352428d637433db6e4113fc1d6c92a`\n--\u003e"
                                                                       }
                                                                   ],
                                                       "isError":  false,
                                                       "structuredContent":  {
-                                                                                "response_id":  "754944fbd7404aa0a46696ca83a39dcd",
-                                                                                "conversation_id":  "f117b286d0554c4989ce449b1b173eb9",
+                                                                                "response_id":  "25352428d637433db6e4113fc1d6c92a",
+                                                                                "conversation_id":  "7aeb922b5f6043138097b1d64a448c47",
                                                                                 "status":  "completed",
-                                                                                "deep_link":  "https://dbc-916267ef-3b9b.cloud.databricks.com/one/chat/threads/f117b286d0554c4989ce449b1b173eb9?o=7474654810500477\u0026utm_source=genie_chat_mcp",
-                                                                                "final_answer":  "## Net revenue: the canonical definition\n\n**Net revenue is order-header revenue for orders that weren\u0027t cancelled.** [Net Revenue](https://dbc-916267ef-3b9b.cloud.databricks.com/one/discover/pages/da9d744f-6fba-4585-bd48-663c43d32233?isDbOne=true\u0026utm_source=one-chat\u0026o=7474654810500477)\n\n- **Where to get it:** Use the `total_revenue` measure in `workspace.termontology_lab.orders_metric_view`. The view already filters out cancelled orders, so you don\u0027t need to add that filter yourself. [Net Revenue](https://dbc-916267ef-3b9b.cloud.databricks.com/one/discover/pages/da9d744f-6fba-4585-bd48-663c43d32233?isDbOne=true\u0026utm_source=one-chat\u0026o=7474654810500477)\n- **Other names:** \"Net sales\" and \"realized revenue\" mean the same thing.\n- **What\u0027s left out:** Tax, cancelled orders and gross list price.\n- **Limits:** The sample data has no separate discount or tax columns. So this is a fixed definition for the labs, not a real policy on how to handle tax or discounts.\n\n**Keep in mind:**\n- The glossary page calls itself the canonical Finance definition for the Termontology labs. But it isn\u0027t marked **Certified**, so no one has formally approved it.\n- The definition is the same as when you asked earlier today. [Earlier net revenue lookup](https://dbc-916267ef-3b9b.cloud.databricks.com/one/chat/threads/647ca555056e42a8810ca448cb6a6f11?o=7474654810500477)\n- Another view, `workspace.metric_views_lab.orders_metric_view`, also has a `total_revenue` measure. It\u0027s described as order-header total price, with no mention of leaving out cancelled orders. The glossary page doesn\u0027t point to it, so don\u0027t use it for net revenue. [workspace.metric_views_lab.orders_metric_view](https://dbc-916267ef-3b9b.cloud.databricks.com/explore/data/workspace/metric_views_lab/orders_metric_view?isDbOne=true\u0026utm_source=one-chat\u0026o=7474654810500477)\n- The Genie space [Termontology â Net Revenue Heist](https://dbc-916267ef-3b9b.cloud.databricks.com/genie/rooms/01f1dd34b4451031b9dd448de3b0673c?isDbOne=true\u0026utm_source=one-chat\u0026o=7474654810500477) includes the approved view, so you can ask it for actual net revenue numbers.",
+                                                                                "deep_link":  "https://dbc-916267ef-3b9b.cloud.databricks.com/one/chat/threads/7aeb922b5f6043138097b1d64a448c47?o=7474654810500477\u0026utm_source=genie_chat_mcp",
+                                                                                "final_answer":  "## What net revenue means\n\n**Net revenue is order-header revenue for orders that weren\u0027t cancelled.** [Net Revenue](https://dbc-916267ef-3b9b.cloud.databricks.com/one/discover/pages/da9d744f-6fba-4585-bd48-663c43d32233?isDbOne=true\u0026utm_source=one-chat\u0026o=7474654810500477)\n\n- **Where to get it:** Use the `total_revenue` measure in `workspace.termontology_lab.orders_metric_view`. That view already removes cancelled orders, so you don\u0027t need to filter them out yourself. [Net Revenue](https://dbc-916267ef-3b9b.cloud.databricks.com/one/discover/pages/da9d744f-6fba-4585-bd48-663c43d32233?isDbOne=true\u0026utm_source=one-chat\u0026o=7474654810500477)\n- **Other names for it:** Net sales and realized revenue mean the same thing.\n- **What it doesn\u0027t include:** Tax, cancelled orders and gross list price.\n- **Limits:** The sample data (TPC-H) has no separate discount or tax columns. So this is a fixed definition for the labs, not a real policy for handling tax or discounts.\n\n**Keep in mind:**\n- The glossary page calls itself the main Finance definition for the Termontology labs. But it isn\u0027t marked **Certified**, so no one has formally approved it.\n- The definition is the same as when you last asked. [Earlier net revenue lookup](https://dbc-916267ef-3b9b.cloud.databricks.com/one/chat/threads/fcb0a866b7a3473e9858610021a33544?o=7474654810500477)\n- A view with a similar name, `workspace.metric_views_lab.orders_metric_view`, also has a `total_revenue` measure. The glossary doesn\u0027t list it as the source, so don\u0027t use it for net revenue.",
                                                                                 "progress_steps":  null,
                                                                                 "narration_instruction":  null,
                                                                                 "query_items":  null
@@ -335,11 +334,11 @@
                                                   }
                                    },
                           "final_state":  {
-                                              "response_id":  "754944fbd7404aa0a46696ca83a39dcd",
-                                              "conversation_id":  "f117b286d0554c4989ce449b1b173eb9",
+                                              "response_id":  "25352428d637433db6e4113fc1d6c92a",
+                                              "conversation_id":  "7aeb922b5f6043138097b1d64a448c47",
                                               "status":  "completed",
-                                              "deep_link":  "https://dbc-916267ef-3b9b.cloud.databricks.com/one/chat/threads/f117b286d0554c4989ce449b1b173eb9?o=7474654810500477\u0026utm_source=genie_chat_mcp",
-                                              "final_answer":  "## Net revenue: the canonical definition\n\n**Net revenue is order-header revenue for orders that weren\u0027t cancelled.** [Net Revenue](https://dbc-916267ef-3b9b.cloud.databricks.com/one/discover/pages/da9d744f-6fba-4585-bd48-663c43d32233?isDbOne=true\u0026utm_source=one-chat\u0026o=7474654810500477)\n\n- **Where to get it:** Use the `total_revenue` measure in `workspace.termontology_lab.orders_metric_view`. The view already filters out cancelled orders, so you don\u0027t need to add that filter yourself. [Net Revenue](https://dbc-916267ef-3b9b.cloud.databricks.com/one/discover/pages/da9d744f-6fba-4585-bd48-663c43d32233?isDbOne=true\u0026utm_source=one-chat\u0026o=7474654810500477)\n- **Other names:** \"Net sales\" and \"realized revenue\" mean the same thing.\n- **What\u0027s left out:** Tax, cancelled orders and gross list price.\n- **Limits:** The sample data has no separate discount or tax columns. So this is a fixed definition for the labs, not a real policy on how to handle tax or discounts.\n\n**Keep in mind:**\n- The glossary page calls itself the canonical Finance definition for the Termontology labs. But it isn\u0027t marked **Certified**, so no one has formally approved it.\n- The definition is the same as when you asked earlier today. [Earlier net revenue lookup](https://dbc-916267ef-3b9b.cloud.databricks.com/one/chat/threads/647ca555056e42a8810ca448cb6a6f11?o=7474654810500477)\n- Another view, `workspace.metric_views_lab.orders_metric_view`, also has a `total_revenue` measure. It\u0027s described as order-header total price, with no mention of leaving out cancelled orders. The glossary page doesn\u0027t point to it, so don\u0027t use it for net revenue. [workspace.metric_views_lab.orders_metric_view](https://dbc-916267ef-3b9b.cloud.databricks.com/explore/data/workspace/metric_views_lab/orders_metric_view?isDbOne=true\u0026utm_source=one-chat\u0026o=7474654810500477)\n- The Genie space [Termontology â Net Revenue Heist](https://dbc-916267ef-3b9b.cloud.databricks.com/genie/rooms/01f1dd34b4451031b9dd448de3b0673c?isDbOne=true\u0026utm_source=one-chat\u0026o=7474654810500477) includes the approved view, so you can ask it for actual net revenue numbers.",
+                                              "deep_link":  "https://dbc-916267ef-3b9b.cloud.databricks.com/one/chat/threads/7aeb922b5f6043138097b1d64a448c47?o=7474654810500477\u0026utm_source=genie_chat_mcp",
+                                              "final_answer":  "## What net revenue means\n\n**Net revenue is order-header revenue for orders that weren\u0027t cancelled.** [Net Revenue](https://dbc-916267ef-3b9b.cloud.databricks.com/one/discover/pages/da9d744f-6fba-4585-bd48-663c43d32233?isDbOne=true\u0026utm_source=one-chat\u0026o=7474654810500477)\n\n- **Where to get it:** Use the `total_revenue` measure in `workspace.termontology_lab.orders_metric_view`. That view already removes cancelled orders, so you don\u0027t need to filter them out yourself. [Net Revenue](https://dbc-916267ef-3b9b.cloud.databricks.com/one/discover/pages/da9d744f-6fba-4585-bd48-663c43d32233?isDbOne=true\u0026utm_source=one-chat\u0026o=7474654810500477)\n- **Other names for it:** Net sales and realized revenue mean the same thing.\n- **What it doesn\u0027t include:** Tax, cancelled orders and gross list price.\n- **Limits:** The sample data (TPC-H) has no separate discount or tax columns. So this is a fixed definition for the labs, not a real policy for handling tax or discounts.\n\n**Keep in mind:**\n- The glossary page calls itself the main Finance definition for the Termontology labs. But it isn\u0027t marked **Certified**, so no one has formally approved it.\n- The definition is the same as when you last asked. [Earlier net revenue lookup](https://dbc-916267ef-3b9b.cloud.databricks.com/one/chat/threads/fcb0a866b7a3473e9858610021a33544?o=7474654810500477)\n- A view with a similar name, `workspace.metric_views_lab.orders_metric_view`, also has a `total_revenue` measure. The glossary doesn\u0027t list it as the source, so don\u0027t use it for net revenue.",
                                               "progress_steps":  null,
                                               "narration_instruction":  null,
                                               "query_items":  null
@@ -374,6 +373,6 @@
                                   "after_revoke":  {
 
                                                    },
-                                  "limitation":  "This proves the real ACL transition. It does not claim a negative access test because the current caller is the bundle owner; use a disposable account-level identity for that isolation test."
+                                  "limitation":  "This proves the owner-side ACL transition. It does not impersonate a second identity; run run_isolated_identity_probe.ps1 to verify denial with a disposable account-level service principal."
                               }
 }

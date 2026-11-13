@@ -42,6 +42,24 @@
 
 A green SQL job proves that the fixtures and deterministic controls ran. The full runner proves the real product-surface calls, and the isolated identity probe proves the negative-access path using a temporary service principal that is removed during cleanup. Lab 06's three-persona rows are an executable expectation matrix, not three impersonated Genie conversations.
 
+## 2026-11-13 regression and full product-surface run
+
+- Profile: `sda`
+- Catalog/schema: `workspace.termontology_lab`
+- Warehouse: `7c640666d4d3eb61` (`dirt_off_your_cluster_serverless_x_small`)
+- Job run: [204846339857569](https://dbc-916267ef-3b9b.cloud.databricks.com/?o=7474654810500477#job/295367565436404/run/204846339857569)
+- Result: `SUCCESS`, 10/10 tasks successful.
+- Product surfaces: governed tag already present; Domain `domains/termontology` and Page `Net Revenue` refreshed; three Genie conversations completed with non-empty 1, 220, and 1 result rows; Genie One MCP completed; owner-side `SELECT` grant/revoke ended with an empty ACL.
+- Regression fixed before this run: the PowerShell runner now flattens the Domains list response and safely handles API versions that omit `description`, preventing an invalid concatenated resource name.
+
+## 2026-11-13 isolated identity run
+
+- Probe: `run_isolated_identity_probe.ps1` with account profile `ACCOUNT-d17e8191-3d30-4d7f-aa14-e84f2cf6aef4`.
+- Before grant: failed with `INSUFFICIENT_PERMISSIONS` because the disposable principal lacked `USE SCHEMA`.
+- After grants: succeeded and returned `2` rows from `workspace.termontology_lab.ontology_pages_fixture`.
+- After revoking `SELECT`: failed with `INSUFFICIENT_PERMISSIONS` on the table.
+- Cleanup: the temporary service principal, secret, workspace assignment, catalog/schema/table grants, and temporary warehouse `CAN_USE` permission were removed or restored; `warehouse_acl_restored` is `true`.
+
 ## 2026-11-11 semantic-correction run
 
 - The Metric View definition now states the TPC-H limitation precisely: lab net revenue is order-header revenue for non-cancelled orders; the sample has no separate discount or tax columns.
