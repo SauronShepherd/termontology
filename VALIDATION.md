@@ -42,14 +42,15 @@
 
 A green SQL job proves that the fixtures and deterministic controls ran. The full runner proves the real product-surface calls, and the isolated identity probe proves the negative-access path using a temporary service principal that is removed during cleanup. Lab 06's three-persona rows are an executable expectation matrix, not three impersonated Genie conversations.
 
-## 2026-11-13 regression and full product-surface run
+## 2026-11-13 regression, Spark checkpoint, and full product-surface run
 
 - Profile: `sda`
 - Catalog/schema: `workspace.termontology_lab`
 - Warehouse: `7c640666d4d3eb61` (`dirt_off_your_cluster_serverless_x_small`)
-- Job run: [204846339857569](https://dbc-916267ef-3b9b.cloud.databricks.com/?o=7474654810500477#job/295367565436404/run/204846339857569)
+- Job run: [352276692587956](https://dbc-916267ef-3b9b.cloud.databricks.com/?o=7474654810500477#job/295367565436404/run/352276692587956)
 - Result: `SUCCESS`, 10/10 tasks successful.
-- Product surfaces: governed tag already present; Domain `domains/termontology` and Page `Net Revenue` refreshed; three Genie conversations completed with non-empty 1, 220, and 1 result rows; Genie One MCP completed; owner-side `SELECT` grant/revoke ended with an empty ACL.
+- Product surfaces: governed tag already present; Domain `domains/termontology` and Page `Net Revenue` refreshed; three Genie conversations completed with non-empty 1, 220, and 2646 result rows; Genie One MCP completed; owner-side `SELECT` grant/revoke ended with an empty ACL.
+- Spark teaching checkpoint: Lab 02 now runs `EXPLAIN FORMATTED` on the naive header-to-line-item join and completes successfully; the plan is documented as execution evidence, not semantic proof.
 - Regression fixed before this run: the PowerShell runner now flattens the Domains list response and safely handles API versions that omit `description`, preventing an invalid concatenated resource name.
 
 ## 2026-11-13 isolated identity run
