@@ -17,6 +17,12 @@ $domainId = "termontology"
 $pageTitle = "Net Revenue"
 $bundleTarget = "dev"
 
+function Assert-GenieSpaceSourceConfiguration {
+    if ($Catalog -ne "workspace" -or $Schema -ne "termontology_lab") {
+        throw "The checked-in Genie Space JSON points at workspace.termontology_lab. The full product-surface runner currently supports that default only; use direct bundle commands for a custom SQL catalog/schema, or update/regenerate termontology.geniespace.json before running this script."
+    }
+}
+
 function Invoke-DatabricksJson {
     param(
         [Parameter(Mandatory = $true)]
@@ -212,15 +218,17 @@ function Get-BundleSummary {
         "--target", $bundleTarget,
         "--profile", $Profile,
         "--var", "warehouse_id=$WarehouseId",
+        "--var", "catalog=$Catalog",
+        "--var", "schema=$Schema",
         "--output", "json"
     )
 }
 
 function Deploy-Bundle {
     Write-Host "Validating and deploying the flat bundle..."
-    & databricks bundle validate --target $bundleTarget --profile $Profile --var "warehouse_id=$WarehouseId"
+    & databricks bundle validate --target $bundleTarget --profile $Profile --var "warehouse_id=$WarehouseId" --var "catalog=$Catalog" --var "schema=$Schema"
     if ($LASTEXITCODE -ne 0) { throw "Bundle validation failed." }
-    & databricks bundle deploy --target $bundleTarget --profile $Profile --var "warehouse_id=$WarehouseId"
+    & databricks bundle deploy --target $bundleTarget --profile $Profile --var "warehouse_id=$WarehouseId" --var "catalog=$Catalog" --var "schema=$Schema"
     if ($LASTEXITCODE -ne 0) { throw "Bundle deployment failed." }
 }
 
@@ -229,7 +237,7 @@ function Run-SqlLabs {
     $previousErrorActionPreference = $ErrorActionPreference
     try {
         $ErrorActionPreference = "Continue"
-        $raw = & databricks bundle run termontology_labs --target $bundleTarget --profile $Profile --var "warehouse_id=$WarehouseId" --output json 2>&1
+        $raw = & databricks bundle run termontology_labs --target $bundleTarget --profile $Profile --var "warehouse_id=$WarehouseId" --var "catalog=$Catalog" --var "schema=$Schema" --output json 2>&1
         $exitCode = $LASTEXITCODE
     }
     finally {
@@ -449,6 +457,7 @@ function Run-PermissionTransition {
     }
 }
 
+Assert-GenieSpaceSourceConfiguration
 Ensure-GovernedTag
 $domain = Ensure-Domain
 $page = Ensure-Page -Domain $domain

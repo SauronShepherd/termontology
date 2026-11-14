@@ -55,7 +55,7 @@ powershell -ExecutionPolicy Bypass -File .\run_isolated_identity_probe.ps1
 
 That probe creates a temporary service principal, assigns it as a workspace user, grants warehouse and Unity Catalog access, verifies a successful query, revokes `SELECT`, verifies the query fails with `INSUFFICIENT_PERMISSIONS`, and removes the identity, secret, assignment, grants, and warehouse permission changes. Evidence is written to `termontology-isolated-identity-evidence.json`.
 
-The default SQL target writes to `workspace.termontology_lab`. Override the catalog and schema when needed for the SQL labs. The checked-in Genie Space JSON intentionally points at the default catalog/schema; if you deploy the Genie resource to another location, update its `data_sources` identifiers (or regenerate that JSON) before asking Genie.
+The default SQL target writes to `workspace.termontology_lab`. Override the catalog and schema when needed for the SQL-only bundle commands. The checked-in Genie Space JSON intentionally points at the default catalog/schema; the full product-surface runner therefore fails fast for a custom catalog/schema instead of quietly benchmarking a Genie Space wired to the wrong tables. If you deploy the Genie resource elsewhere, update or regenerate its `data_sources` identifiers before asking Genie.
 
 ```bash
 databricks bundle deploy --target dev --profile sda \
@@ -63,6 +63,8 @@ databricks bundle deploy --target dev --profile sda \
   --var="schema=your_schema" \
   --var="warehouse_id=YOUR_SQL_WAREHOUSE_ID"
 ```
+
+Lab 10's local scorecard keeps the published Databricks/Turing rows separate from local evidence. Its pending local rows have slots for pass rate, tokens, wall time, billable usage units, warehouse seconds, tool calls, and citation traceability; leave them `NULL` until a controlled comparison supplies the measurements.
 
 The job runs serially so each lab can leave evidence for the next one. The notebooks use named parameters `:catalog` and `:schema`; they do not smuggle a hard-coded workspace into the SQL. The runner passes the same catalog, schema, warehouse, and caller through the REST/CLI checks.
 

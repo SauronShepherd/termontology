@@ -54,6 +54,15 @@ A green SQL job proves that the fixtures and deterministic controls ran. The ful
 - Agentic ROI checkpoint: Lab 10 stores the Databricks/Turing benchmark as external reference data, asserts its arithmetic, and keeps local baseline/candidate metrics explicitly pending until a controlled evaluation is run.
 - Regression fixed before this run: the PowerShell runner now flattens the Domains list response and safely handles API versions that omit `description`, preventing an invalid concatenated resource name.
 
+## 2026-11-14 editorial/regression pass and rerun
+
+- Lab 10 now carries explicit local-evaluation columns for billable usage units, warehouse seconds, exploratory tool calls, and citation traceability, plus a derived billable-units-per-correct-answer view. Values remain `NULL` until a controlled local comparison supplies them.
+- The runner now propagates `catalog` and `schema` variables to bundle validate/deploy/run commands. Because the checked-in Genie Space JSON is intentionally wired to `workspace.termontology_lab`, the full product-surface runner fails fast for a custom catalog/schema instead of producing a misleading Genie benchmark.
+- Bundle validation passed after the changes with profile `sda` and warehouse `7c640666d4d3eb61`.
+- Bundle run `261946750701950`: `SUCCESS`, 11/11 tasks successful, including the revised Lab 10.
+- Full runner rerun generated fresh evidence at `2026-11-14T12:14:22Z`: SQL run `942016454596431` with 11/11 successful tasks, three completed Genie conversations with 1, 220, and 3 result rows, completed Genie One MCP response, and empty owner-side ACL after revoke.
+- All root notebooks parse as JSON and the PowerShell runner parses successfully. No browser gameplay claim was added: the pinned game remains statically syntax-checked and its prior visual/runtime checks remain the available evidence boundary.
+
 ## 2026-11-13 isolated identity run
 
 - Probe: `run_isolated_identity_probe.ps1` with account profile `ACCOUNT-d17e8191-3d30-4d7f-aa14-e84f2cf6aef4`.
