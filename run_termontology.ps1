@@ -225,7 +225,7 @@ function Deploy-Bundle {
 }
 
 function Run-SqlLabs {
-    Write-Host "Running the ten SQL labs..."
+    Write-Host "Running the SQL lab chain..."
     $previousErrorActionPreference = $ErrorActionPreference
     try {
         $ErrorActionPreference = "Continue"

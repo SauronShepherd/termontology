@@ -92,3 +92,12 @@ resources:
             base_parameters:
               catalog: ${var.catalog}
               schema: ${var.schema}
+        - task_key: lab_10_agentic_ontology_roi_scorecard
+          depends_on:
+            - task_key: lab_09_freshness_and_drift
+          notebook_task:
+            notebook_path: ./lab_10__agentic_ontology_roi_scorecard.ipynb
+            warehouse_id: ${var.warehouse_id}
+            base_parameters:
+              catalog: ${var.catalog}
+              schema: ${var.schema}

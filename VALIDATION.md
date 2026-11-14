@@ -5,7 +5,7 @@
 - [x] `databricks bundle validate --target dev --profile sda --var="warehouse_id=7c640666d4d3eb61"`
 - [x] Every root notebook is valid JSON and has SQL language metadata.
 - [x] No notebook path contains a subfolder.
-- [x] The resource graph contains ten serial tasks.
+- [x] The resource graph contains eleven serial tasks.
 
 ## Workspace checks
 
@@ -13,7 +13,7 @@
 - [x] `databricks catalogs list --profile sda`
 - [x] `databricks bundle deploy --target dev --profile sda ...`
 - [x] `databricks bundle run termontology_labs --target dev --profile sda ...`
-- [x] All ten tasks finish successfully.
+- [x] All eleven tasks finish successfully.
 - [x] Governed tag and `domains/termontology` verified through SQL/Domain APIs.
 - [x] Published `Net Revenue` Page verified through the Knowledge Page API.
 - [x] Bundle-managed Genie Space created and verified.
@@ -42,15 +42,16 @@
 
 A green SQL job proves that the fixtures and deterministic controls ran. The full runner proves the real product-surface calls, and the isolated identity probe proves the negative-access path using a temporary service principal that is removed during cleanup. Lab 06's three-persona rows are an executable expectation matrix, not three impersonated Genie conversations.
 
-## 2026-11-13 regression, Spark checkpoint, and full product-surface run
+## 2026-11-14 GA update, ROI scorecard, and full product-surface run
 
 - Profile: `sda`
 - Catalog/schema: `workspace.termontology_lab`
 - Warehouse: `7c640666d4d3eb61` (`dirt_off_your_cluster_serverless_x_small`)
-- Job run: [352276692587956](https://dbc-916267ef-3b9b.cloud.databricks.com/?o=7474654810500477#job/295367565436404/run/352276692587956)
-- Result: `SUCCESS`, 10/10 tasks successful.
-- Product surfaces: governed tag already present; Domain `domains/termontology` and Page `Net Revenue` refreshed; three Genie conversations completed with non-empty 1, 220, and 2646 result rows; Genie One MCP completed; owner-side `SELECT` grant/revoke ended with an empty ACL.
-- Spark teaching checkpoint: Lab 02 now runs `EXPLAIN FORMATTED` on the naive header-to-line-item join and completes successfully; the plan is documented as execution evidence, not semantic proof.
+- Job run: [843660517943465](https://dbc-916267ef-3b9b.cloud.databricks.com/?o=7474654810500477#job/295367565436404/run/843660517943465)
+- Result: `SUCCESS`, 11/11 tasks successful.
+- Product surfaces: governed tag already present; Domain `domains/termontology` and Page `Net Revenue` refreshed; three Genie conversations completed with non-empty 1, 220, and 3 result rows; Genie One MCP completed; owner-side `SELECT` grant/revoke ended with an empty ACL.
+- Spark teaching checkpoint: Lab 02 runs `EXPLAIN FORMATTED` on the naive header-to-line-item join and completes successfully; the plan is documented as execution evidence, not semantic proof.
+- Agentic ROI checkpoint: Lab 10 stores the Databricks/Turing benchmark as external reference data, asserts its arithmetic, and keeps local baseline/candidate metrics explicitly pending until a controlled evaluation is run.
 - Regression fixed before this run: the PowerShell runner now flattens the Domains list response and safely handles API versions that omit `description`, preventing an invalid concatenated resource name.
 
 ## 2026-11-13 isolated identity run

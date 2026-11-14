@@ -16,6 +16,7 @@ The layout deliberately follows the small, root-level structure of [The Metric i
 8. **Permission and revocation** — execute a real explicit `SELECT` grant/revoke transition and record the ACL before/after state.
 9. **Genie One MCP consumer** — call the real Genie One MCP endpoint, initialize the protocol, ask Genie, poll the response, and save the final answer/deep link.
 10. **Freshness and drift** — measure semantic convergence time and surface follow-up checks.
+11. **Agentic Ontology ROI scorecard** — keep the published benchmark separate from local quality, token, latency, and billable-usage evidence; leave unmeasured local values visibly pending.
 
 The SQL job is still the reproducible control layer, but the root-level runner now exercises the product surfaces that SQL cannot own: governed tag, Domain API, Knowledge Page API, Genie Space API, Genie conversation API, Genie One MCP, and Unity Catalog grants.
 
@@ -67,7 +68,7 @@ The job runs serially so each lab can leave evidence for the next one. The noteb
 
 ## What counts as a passing run
 
-The bundle run should finish with ten successful tasks. The full runner additionally requires: a published Page, a Domain linked to the governed tag, a bundle-managed Genie Space, three completed Genie benchmark conversations with non-empty result sets and expected source/query tokens, one completed Genie One MCP response, and an ACL that is present after grant and empty after revoke. Those results are saved in `termontology-evidence.json`.
+The bundle run should finish with eleven successful tasks. The full runner additionally requires: a published Page, a Domain linked to the governed tag, a bundle-managed Genie Space, three completed Genie benchmark conversations with non-empty result sets and expected source/query tokens, one completed Genie One MCP response, and an ACL that is present after grant and empty after revoke. Those results are saved in `termontology-evidence.json`.
 
 The ordinary runner records the safe owner-side ACL transition. The isolated identity probe provides the separate-principal denial test without locking the bundle owner out.
 
