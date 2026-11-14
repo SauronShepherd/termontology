@@ -63,6 +63,14 @@ A green SQL job proves that the fixtures and deterministic controls ran. The ful
 - Full runner rerun generated fresh evidence at `2026-11-14T12:14:22Z`: SQL run `942016454596431` with 11/11 successful tasks, three completed Genie conversations with 1, 220, and 3 result rows, completed Genie One MCP response, and empty owner-side ACL after revoke.
 - All root notebooks parse as JSON and the PowerShell runner parses successfully. No browser gameplay claim was added: the pinned game remains statically syntax-checked and its prior visual/runtime checks remain the available evidence boundary.
 
+## 2026-11-14 repeat verification with `sda`
+
+- `databricks current-user me --profile sda` succeeded for `angel.alvarez.pascua@gmail.com`.
+- `databricks bundle validate --target dev --profile sda --var="warehouse_id=7c640666d4d3eb61"` passed.
+- Full runner execution completed with SQL run `759353459526509`: `SUCCESS`, 11/11 tasks successful.
+- The real product-surface checks completed again: Domain `domains/termontology`, published Page `pages/da9d744f-6fba-4585-bd48-663c43d32233`, three Genie conversations `COMPLETED` with 1, 220, and 3 result rows, Genie One MCP `completed`, and owner-side ACL `{}` after revoke.
+- Fresh machine-readable evidence was written at `2026-11-14T13:22:32Z` to `termontology-evidence.json`.
+
 ## 2026-11-13 isolated identity run
 
 - Probe: `run_isolated_identity_probe.ps1` with account profile `ACCOUNT-d17e8191-3d30-4d7f-aa14-e84f2cf6aef4`.
