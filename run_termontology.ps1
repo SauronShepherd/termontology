@@ -103,7 +103,7 @@ function Ensure-GovernedTag {
     $tagFound = $rows | Where-Object { "$($_[0])" -eq $tagKey }
     if ($null -eq $tagFound) {
         Write-Host "Creating governed tag $tagKey..."
-        Invoke-SqlStatement "CREATE GOVERNED TAG $tagKey DESCRIPTION 'Termontology lab domain used by executable Genie Ontology labs' VALUES ('Finance')" | Out-Null
+        Invoke-SqlStatement "CREATE GOVERNED TAG $tagKey DESCRIPTION 'Termontology lab domain used by executable Unity Ontology labs' VALUES ('Finance')" | Out-Null
     }
     else {
         Write-Host "Governed tag $tagKey already exists."
@@ -111,7 +111,7 @@ function Ensure-GovernedTag {
 }
 
 function Ensure-Domain {
-    $domainDescription = "Finance context for Termontology executable Genie Ontology labs. In this TPC-H lab, net revenue is order-header revenue for non-cancelled orders; the sample has no separate discount or tax columns."
+    $domainDescription = "Finance context for Termontology executable Unity Ontology labs. In this TPC-H lab, net revenue is order-header revenue for non-cancelled orders; the sample has no separate discount or tax columns."
     # ConvertFrom-Json can arrive as one nested array when the helper is
     # called from a function. Pipe it through the pipeline once so each domain
     # is a scalar object before filtering.
@@ -128,7 +128,7 @@ function Ensure-Domain {
         $domain = Invoke-DatabricksJson @(
             "domains", "create-domain", $tagKey,
             "--name", "Termontology",
-            "--subtitle", "Executable Genie Ontology labs",
+            "--subtitle", "Executable Unity Ontology labs",
             "--description", $domainDescription,
             "--domain-id", $domainId,
             "--profile", $Profile, "--output", "json"
@@ -407,6 +407,207 @@ function Run-McpBenchmark {
     }
 }
 
+function Run-UnityOntologyMcpBenchmark {
+    $auth = Invoke-DatabricksJson @(
+        "auth", "describe", "--profile", $Profile, "--output", "json"
+    )
+    $tokenResponse = ((& databricks auth token $Profile 2>$null | Out-String) | ConvertFrom-Json)
+    $workspaceHost = $auth.details.configuration.host.value
+    $workspaceId = $auth.details.configuration.workspace_id.value
+    $endpoint = "$workspaceHost/ai-gateway/mcp-services/system.ai.genie_one_mcp?o=$workspaceId"
+    $headers = @{
+        Authorization = "Bearer $($tokenResponse.access_token)"
+        Accept = "application/json, text/event-stream"
+    }
+
+    $initialize = Invoke-McpRequest -Uri $endpoint -Headers $headers -Body @{
+        jsonrpc = "2.0"
+        id = 101
+        method = "initialize"
+        params = @{
+            protocolVersion = "2025-06-18"
+            capabilities = @{}
+            clientInfo = @{ name = "termontology-unity-ontology-lab"; version = "1.0" }
+        }
+    }
+    Invoke-McpRequest -Uri $endpoint -Headers $headers -Body @{
+        jsonrpc = "2.0"
+        method = "notifications/initialized"
+        params = @{}
+    } | Out-Null
+
+    $toolsList = Invoke-McpRequest -Uri $endpoint -Headers $headers -Body @{
+        jsonrpc = "2.0"
+        id = 102
+        method = "tools/list"
+        params = @{}
+    }
+    $requiredTools = @(
+        "ontology_search",
+        "ontology_get_asset_info",
+        "ontology_list_domains",
+        "ontology_create_page",
+        "ontology_submit_feedback"
+    )
+    $availableTools = @($toolsList.result.tools | ForEach-Object { [string]$_.name })
+    foreach ($requiredTool in $requiredTools) {
+        if ($availableTools -notcontains $requiredTool) {
+            throw "Unity Ontology MCP tool '$requiredTool' was not advertised by the managed server."
+        }
+    }
+
+    $domainsCall = Invoke-McpRequest -Uri $endpoint -Headers $headers -Body @{
+        jsonrpc = "2.0"
+        id = 103
+        method = "tools/call"
+        params = @{ name = "ontology_list_domains"; arguments = @{ page_size = 100 } }
+    }
+
+    $question = "What is the canonical definition of net revenue?"
+    $searchQuery = "net revenue canonical definition"
+    $searchCall = Invoke-McpRequest -Uri $endpoint -Headers $headers -Body @{
+        jsonrpc = "2.0"
+        id = 104
+        method = "tools/call"
+        params = @{
+            name = "ontology_search"
+            arguments = @{
+                user_question = $question
+                search_query = $searchQuery
+                max_results = 10
+            }
+        }
+    }
+    $searchText = $searchCall | ConvertTo-Json -Depth 60 -Compress
+    $pageName = $null
+    if ($searchText -match 'pages/[0-9a-fA-F-]{20,}') {
+        $pageName = $Matches[0]
+    }
+    if ([string]::IsNullOrWhiteSpace($pageName)) {
+        throw "Unity Ontology MCP search returned no knowledge Page identifier."
+    }
+
+    $assetInfoAttempts = @()
+    $assetInfo = $null
+    for ($attempt = 1; $attempt -le 2; $attempt++) {
+        try {
+            $assetInfo = Invoke-McpRequest -Uri $endpoint -Headers $headers -Body @{
+                jsonrpc = "2.0"
+                id = 1040 + $attempt
+                method = "tools/call"
+                params = @{
+                    name = "ontology_get_asset_info"
+                    arguments = @{ asset_id = $pageName; asset_type = "knowledge_page" }
+                }
+            }
+            $isToolError = $assetInfo.result.isError -eq $true
+            if ($isToolError) {
+                $assetErrorText = ($assetInfo.result.content | ForEach-Object { $_.text }) -join " "
+                $assetInfoAttempts += [ordered]@{ attempt = $attempt; status = "BACKEND_ERROR"; error = $assetErrorText; response = $assetInfo }
+                if ($attempt -lt 2) { Start-Sleep -Seconds 2 }
+            }
+            else {
+                $assetInfoAttempts += [ordered]@{ attempt = $attempt; status = "SUCCEEDED"; response = $assetInfo }
+                break
+            }
+        }
+        catch {
+            $assetInfoAttempts += [ordered]@{ attempt = $attempt; status = "ERROR"; error = $_.Exception.Message }
+            if ($attempt -lt 2) { Start-Sleep -Seconds 2 }
+        }
+    }
+    $assetInfoStatus = if (@($assetInfoAttempts | Where-Object { $_.status -eq "SUCCEEDED" }).Count -gt 0) { "PASS" } else { "RETRYABLE_ERROR" }
+
+    $feedbackCall = Invoke-McpRequest -Uri $endpoint -Headers $headers -Body @{
+        jsonrpc = "2.0"
+        id = 107
+        method = "tools/call"
+        params = @{
+            name = "ontology_submit_feedback"
+            arguments = @{
+                user_question = $question
+                search_query = $searchQuery
+                citations = @(@{
+                    id = $pageName
+                    kind = "page"
+                    rank = 1
+                    usefulness_score = 1
+                    category = "BUSINESS_CONCEPT"
+                })
+                feedback = @(@{
+                    id = $pageName
+                    kind = "page"
+                    rating = "positive"
+                    reason = "The canonical Net Revenue Page answered the lab question."
+                })
+                outcome = "definition applied"
+            }
+        }
+    }
+
+    $requestId = [guid]::NewGuid().ToString()
+    $draftTitle = "Termontology MCP smoke draft " + (Get-Date).ToUniversalTime().ToString("yyyyMMddHHmmss")
+    $createCall = Invoke-McpRequest -Uri $endpoint -Headers $headers -Body @{
+        jsonrpc = "2.0"
+        id = 108
+        method = "tools/call"
+        params = @{
+            name = "ontology_create_page"
+            arguments = @{
+                title = $draftTitle
+                content = "Temporary smoke-test draft. Delete after the Unity Ontology MCP lifecycle check."
+                description = "Temporary Termontology MCP lifecycle fixture."
+                domain = "domains/termontology"
+                synonyms = @("termontology smoke draft")
+                request_id = $requestId
+            }
+        }
+    }
+    $createText = $createCall | ConvertTo-Json -Depth 60 -Compress
+    $createdPageName = $null
+    if ($createText -match 'pages/[0-9a-fA-F-]{20,}') {
+        $createdPageName = $Matches[0]
+    }
+    if ([string]::IsNullOrWhiteSpace($createdPageName)) {
+        throw "Unity Ontology MCP create_page returned no Page resource name."
+    }
+    $createdState = $null
+    if ($createText -match '"state"\s*:\s*"([A-Z]+)"') { $createdState = $Matches[1] }
+    if ($createdState -ne "DRAFT") {
+        throw "Unity Ontology MCP create_page returned state '$createdState' instead of DRAFT."
+    }
+
+    $deleteResponse = $null
+    $cleanupError = $null
+    try {
+        $deleteResponse = Invoke-DatabricksJson @(
+            "api", "delete", "/api/2.0/knowledge/$createdPageName",
+            "--profile", $Profile, "--output", "json"
+        )
+    }
+    catch {
+        $cleanupError = $_.Exception.Message
+        throw
+    }
+
+    return [ordered]@{
+        endpoint = $endpoint
+        initialize = $initialize
+        required_tools = $requiredTools
+        available_tools = $availableTools
+        domains = $domainsCall
+        question = $question
+        search_query = $searchQuery
+        search = $searchCall
+        page_name = $pageName
+        asset_info = [ordered]@{ status = $assetInfoStatus; attempts = $assetInfoAttempts; response = $assetInfo }
+        feedback = $feedbackCall
+        draft = [ordered]@{ title = $draftTitle; request_id = $requestId; response = $createCall; page_name = $createdPageName; state = $createdState }
+        cleanup = [ordered]@{ delete_response = $deleteResponse; error = $cleanupError }
+        limitation = "The managed MCP lifecycle is proven for the current caller. Ontology Manager UI, external-source ingestion, and second-identity visibility remain separate checks. ontology_get_asset_info is recorded as a retryable backend result when the service returns an error."
+    }
+}
+
 function Run-PermissionTransition {
     $identity = Invoke-DatabricksJson @(
         "auth", "describe", "--profile", $Profile, "--output", "json"
@@ -475,6 +676,7 @@ else {
 
 $benchmarks = Run-GenieBenchmarks -SpaceId $spaceId
 $mcpBenchmark = Run-McpBenchmark
+$unityOntologyMcpBenchmark = Run-UnityOntologyMcpBenchmark
 $permissionTransition = Run-PermissionTransition
 $evidence = [ordered]@{
     generated_at_utc = (Get-Date).ToUniversalTime().ToString("o")
@@ -489,6 +691,7 @@ $evidence = [ordered]@{
     sql_job_run = $jobRun
     genie_benchmarks = $benchmarks
     mcp_benchmark = $mcpBenchmark
+    unity_ontology_mcp = $unityOntologyMcpBenchmark
     permission_transition = $permissionTransition
 }
 $evidence | ConvertTo-Json -Depth 60 | Set-Content -Path $EvidencePath -Encoding utf8

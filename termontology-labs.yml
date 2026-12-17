@@ -1,7 +1,7 @@
 resources:
   jobs:
     termontology_labs:
-      name: "[${bundle.target}] Termontology — Genie Ontology labs"
+      name: "[${bundle.target}] Termontology — Unity Ontology labs"
       max_concurrent_runs: 1
       tasks:
         - task_key: lab_00_preflight_and_fixture
@@ -97,6 +97,33 @@ resources:
             - task_key: lab_09_freshness_and_drift
           notebook_task:
             notebook_path: ./lab_10__agentic_ontology_roi_scorecard.ipynb
+            warehouse_id: ${var.warehouse_id}
+            base_parameters:
+              catalog: ${var.catalog}
+              schema: ${var.schema}
+        - task_key: lab_11_claims_and_evidence_ledger
+          depends_on:
+            - task_key: lab_10_agentic_ontology_roi_scorecard
+          notebook_task:
+            notebook_path: ./lab_11__claims_and_evidence_ledger.ipynb
+            warehouse_id: ${var.warehouse_id}
+            base_parameters:
+              catalog: ${var.catalog}
+              schema: ${var.schema}
+        - task_key: lab_12_answerability_and_evaluation_harness
+          depends_on:
+            - task_key: lab_11_claims_and_evidence_ledger
+          notebook_task:
+            notebook_path: ./lab_12__answerability_and_evaluation_harness.ipynb
+            warehouse_id: ${var.warehouse_id}
+            base_parameters:
+              catalog: ${var.catalog}
+              schema: ${var.schema}
+        - task_key: lab_13_unity_ontology_mcp_contract
+          depends_on:
+            - task_key: lab_12_answerability_and_evaluation_harness
+          notebook_task:
+            notebook_path: ./lab_13__unity_ontology_mcp_contract.ipynb
             warehouse_id: ${var.warehouse_id}
             base_parameters:
               catalog: ${var.catalog}

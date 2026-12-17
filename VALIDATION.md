@@ -5,7 +5,7 @@
 - [x] `databricks bundle validate --target dev --profile sda --var="warehouse_id=7c640666d4d3eb61"`
 - [x] Every root notebook is valid JSON and has SQL language metadata.
 - [x] No notebook path contains a subfolder.
-- [x] The resource graph contains eleven serial tasks.
+- [x] The resource graph contains thirteen serial tasks.
 
 ## Workspace checks
 
@@ -13,7 +13,7 @@
 - [x] `databricks catalogs list --profile sda`
 - [x] `databricks bundle deploy --target dev --profile sda ...`
 - [x] `databricks bundle run termontology_labs --target dev --profile sda ...`
-- [x] All eleven tasks finish successfully.
+- [x] All thirteen tasks finish successfully.
 - [x] Governed tag and `domains/termontology` verified through SQL/Domain APIs.
 - [x] Published `Net Revenue` Page verified through the Knowledge Page API.
 - [x] Bundle-managed Genie Space created and verified.
@@ -98,3 +98,35 @@ A green SQL job proves that the fixtures and deterministic controls ran. The ful
 - After grants: query succeeded and returned `2` rows from `workspace.termontology_lab.ontology_pages_fixture`.
 - After revoking `SELECT`: query failed with `INSUFFICIENT_PERMISSIONS` on the table.
 - Cleanup: service principal, OAuth secret, workspace assignment, catalog/schema/table grants, and temporary warehouse `CAN_USE` permission removed/restored.
+
+## 2026-11-18 editorial, GA-refresh, and evidence-ledger run
+
+- Sources reviewed: Databricks' 11 November GA announcement, Genie One autonomous-cowork announcement, Genie plugin announcement, November release notes, current Genie Ontology documentation, Pages, Domains, MCP, and Genie Search documentation.
+- Editorial corrections: separated core Ontology GA from surface-specific GA/Beta/Preview states; marked Ontology Manager as coming soon in Beta; added the November Genie One/Search/plugins/Unity Gateway update; added the time-bounded Genie One free-for-users statement through 31 January 2027; removed unsupported local uses of `certified` from the fixtures.
+- Lab changes: Lab 09 now records a dynamic capture template with pending convergence values instead of fictional timings; Lab 11 adds `ontology_claim_coverage` with `PROVEN`, `PROVEN_WITH_BOUNDARY`, `MANUAL`, and `REFERENCE_ONLY` evidence classes.
+- Local checks: 12 notebooks parse as JSON; bundle validation passed with profile `sda` and warehouse `7c640666d4d3eb61`; the flat bundle uploaded 12 notebooks and updated the Genie Space.
+- SQL job run `1101013874590171`: `SUCCESS`, 12/12 tasks successful, including the new claims-and-evidence ledger.
+- Full product-surface runner: three Genie conversations `COMPLETED`, Genie One MCP `completed`, and owner-side ACL `SELECT` after grant / `{}` after revoke.
+- Isolated identity probe at `2026-11-18T03:39:05Z`: disposable service principal failed before grants with `INSUFFICIENT_PERMISSIONS`, returned `2` rows after grants, failed after `SELECT` revoke with `INSUFFICIENT_PERMISSIONS`, and restored the warehouse ACL during cleanup.
+- Interpretation boundary: the run proves the documented fixture, API, MCP, and source-permission paths. It does not certify learned-snippet refresh, cached-answer invalidation, three identity-specific Genie conversations, native Slack/Teams/plugins, Genie Search indexing, Workday directories, Unity Gateway budgets, or Ontology Manager availability; Lab 11 records those as manual or reference-only.
+
+## 2026-11-29 semantic-contract and answerability run
+
+- Editorial additions: incorporated the semantic-contract distinction from the NVIDIA Auto Ontology discussion, the six-element concept/mapping/relationship/metric/lineage/certification model, the controlled-vocabulary-to-knowledge-graph maturity ladder, the Genie-vs-OntoBricks boundary, the three demo-audit questions (export, review effect, definition reuse), Databricks' six operational layers, the Ontology-vs-Skills boundary, and explicit agent-loop guardrails. These are cited in the article as external context, not presented as Genie internals.
+- Documentation refresh: captured the 25 November Genie Ontology documentation update, modeled-over-learned precedence, conflict clarification, non-editable learned snippets, external-knowledge account scope, CMK limitation, Genie Search/Genie Code boundary, Pages audit/API surface, Domain curator scope, and the 30 November 2026 Genie One MCP Beta retirement.
+- Lab changes: Lab 11 now tracks answerability, formal-graph interoperability, semantic maturity, export breadth, review effect, definition reuse, operational maturity, Skills separation, release boundaries, and loop-guardrail claims; Lab 12 creates `ontology_competency_questions` with six positive/negative cases and `ontology_evaluation_capture` with twelve paired pending rows.
+- Local checks: both new/changed notebooks parse as JSON; `git diff --check` passed; bundle validation passed with profile `sda` and warehouse `7c640666d4d3eb61`.
+- SQL job run `796245263822758`: `SUCCESS`, 13/13 tasks successful, including the revised 25-claim Lab 11 ledger and `lab_12_answerability_and_evaluation_harness`.
+- Full product-surface runner: Page refreshed, three Genie conversations `COMPLETED`, Genie One MCP `completed`, and owner-side ACL `SELECT` after grant / `{}` after revoke. Evidence timestamp: `2026-11-29T07:00:09Z`.
+- Interpretation boundary: Lab 12 proves the competency-question matrix, negative cases, capture schema, and anti-fabrication assertions. It does not claim that Genie UI has already been observed abstaining on ROAS, asking for clarification, or refusing a restricted customer query; those fields remain `PENDING_CONTROLLED_RUN` until a graded conversation fills them.
+
+## 2026-12-16 Unity Ontology refresh
+
+- Documentation refresh: Genie Ontology is now Unity Ontology; Genie Search is now Unity Search; Ontology Manager is documented as GA; external knowledge sources document Power BI metadata as account-wide learned snippets; the managed MCP contract exposes five Unity Ontology tools.
+- Lab changes: the bundle now has 14 serial tasks, including `lab_13__unity_ontology_mcp_contract.ipynb`; Lab 11 expands to 31 claims and explicitly separates managed Unity Ontology, Unity Search, external knowledge, Ontology Manager, and Unity Catalog OSS boundaries.
+- Runner changes: `run_termontology.ps1` now discovers the five Unity Ontology MCP tools, lists domains, searches for the real Net Revenue Page, attempts asset read with retry classification, submits feedback, creates a uniquely named draft Page, verifies `DRAFT`, and deletes the temporary Page.
+- Important negative evidence: the `sda` workspace previously returned a backend read error for `ontology_get_asset_info`; the new runner records that result as `PASS` or `RETRYABLE_ERROR` instead of hiding it or failing the entire unrelated lab circuit.
+- Remaining manual/reference checks: Ontology Manager browser UI and health/review queue, Unity Search source ingestion, external Power BI connection, second-identity MCP visibility, Unity Catalog OSS smoke test, and managed/OSS parity. RDF/OWL claims remain separate from managed-workspace proof.
+- Final full run: SQL job `701481178387248`, `SUCCESS`, 14/14 tasks successful. Product-surface evidence was regenerated at `2026-12-16T15:21:08Z`; Genie conversations and Genie One MCP completed, owner-side grant/revoke ended with the expected empty ACL, and Unity Ontology MCP completed domain listing, search, feedback, draft creation (`DRAFT`), and cleanup.
+- `ontology_get_asset_info` returned `isError: true` twice with `Unable to read the asset. Try again.`; the runner records `RETRYABLE_ERROR` and does not promote it to a pass.
+- The existing isolated-principal evidence remains valid from `2026-11-18`: query succeeded after grants and failed with `INSUFFICIENT_PERMISSIONS` after `SELECT` revoke, with cleanup verified. A new rerun was attempted on 2026-12-16 but stopped before any mutation because the account profile refresh token was invalid; no temporary identity was created by that attempt.

@@ -20,7 +20,7 @@
     "tables": [
       {
         "identifier": "workspace.termontology_lab.ontology_conflict_benchmark",
-        "description": ["Visibility-persona benchmark for certified versus legacy definitions."]
+        "description": ["Visibility-persona benchmark for governed versus legacy definitions."]
       },
       {
         "identifier": "workspace.termontology_lab.ontology_domain_candidates",
@@ -51,7 +51,7 @@
           "In these labs, net revenue means order-header revenue for non-cancelled orders. The TPC-H sample has no separate discount or tax columns, so do not invent those adjustments.",
           "Treat net sales and realized revenue as synonyms for net revenue.",
           "Never add tax, cancelled orders, or gross list price to this lab's net revenue definition.",
-          "Prefer the certified Finance metric view over the sales dashboard decoy or deprecated queries.",
+          "Prefer the governed Finance metric view over the sales dashboard decoy or deprecated queries.",
           "When joining orders to order lines, state the grain and warn about fanout before aggregating.",
           "When the question asks for a business definition, cite or summarize the Net Revenue Page context before giving numbers."
         ]
