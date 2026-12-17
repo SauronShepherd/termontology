@@ -1,6 +1,6 @@
 # Termontology — Databricks Unity Ontology labs
 
-This repository packages the practical labs from the **Termontology — Wild Databrickers** Bricking News article as one flat Databricks Declarative Automation Bundle. The article began with Genie Ontology; the current product name is Unity Ontology.
+This repository packages the practical labs from the **Termontology** Bricking News article as one flat Databricks Declarative Automation Bundle. The article began with Genie Ontology; the current product name is Unity Ontology.
 
 The layout deliberately follows the small, root-level structure of [The Metric is Mine](https://github.com/SauronShepherd/the-metric-is-mine): one `databricks.yml`, two small resource includes, and every notebook at the repository root. No `labs/` maze. No scavenger hunt before the first SQL cell.
 
