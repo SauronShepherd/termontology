@@ -1,27 +1,20 @@
 # Validation record
 
-## Local checks
+This repository intentionally contains only the reproducible Databricks bundle, its fourteen root-level notebooks and the documentation needed to run them. Browser sessions, external MCP callers and disposable account identities are separate product-surface tests and are not shipped as scripts or generated JSON artifacts.
+
+## Current minimal bundle validation
 
 - [x] `databricks bundle validate --target dev --profile sda --var="warehouse_id=7c640666d4d3eb61"`
 - [x] Every root notebook is valid JSON and has SQL language metadata.
 - [x] No notebook path contains a subfolder.
 - [x] The resource graph contains fourteen serial tasks.
+- [x] Standard bundle run [1021267916584038](https://dbc-916267ef-3b9b.cloud.databricks.com/jobs/295367565436404/runs/1021267916584038?o=7474654810500477) finished `SUCCESS` with fourteen successful tasks.
 
-## Workspace checks
+The SQL job proves the fixtures, assertions and deterministic control tables. It does not claim that a notebook execution is a live Genie UI conversation or a second-identity authorization test.
 
-- [x] `databricks current-user me --profile sda`
-- [x] `databricks catalogs list --profile sda`
-- [x] `databricks bundle deploy --target dev --profile sda ...`
-- [x] `databricks bundle run termontology_labs --target dev --profile sda ...`
-- [x] All fourteen tasks finish successfully.
-- [x] Governed tag and `domains/termontology` verified through SQL/Domain APIs.
-- [x] Published `Net Revenue` Page verified through the Knowledge Page API.
-- [x] Bundle-managed Genie Space created and verified.
-- [x] Three Genie conversations completed with real SQL/answer attachments.
-- [x] Genie benchmark attachments checked for non-empty results and expected governed assets/`MEASURE(...)` queries.
-- [x] Genie One MCP initialized, asked, polled, and completed.
-- [x] Explicit `SELECT` grant/revoke transition verified through Unity Catalog grants.
-- [x] Isolated service-principal probe verified query success before revoke and `INSUFFICIENT_PERMISSIONS` after revoke.
+## Historical workspace runs
+
+The entries below preserve dated workspace evidence from before the repository was reduced to its minimal Databricks-first shape. Any external audit output mentioned there was produced outside the current checkout.
 
 ## 2026-11-10 workspace run
 
@@ -35,8 +28,8 @@
 - Created controls: `ontology_lab_runs`, `ontology_pages_fixture`, `ontology_domain_candidates`, `ontology_activity_fixture`, `ontology_conflict_benchmark`, `ontology_permission_checklist`, `ontology_mcp_test_matrix`, `ontology_drift_fixture`.
 - Created Metric Views: `orders_metric_view`, `orders_and_lines_metric_view`, `orders_discount_metric_view`.
 - Ontology resources: governed tag `termontology_domain`, Domain `domains/termontology`, published Page `pages/da9d744f-6fba-4585-bd48-663c43d32233`, Genie Space `01f1dd34b4451031b9dd448de3b0673c`.
-- Evidence: `termontology-evidence.json` contains the Domain, Page, Genie, MCP, and permission API responses from the full runner.
-- Isolated evidence: `termontology-isolated-identity-evidence.json` contains the separate-principal before/after SQL results.
+- Evidence: `external product-surface run output` contains the Domain, Page, Genie, MCP, and permission API responses from the full runner.
+- Isolated evidence: `external isolated-identity run output` contains the separate-principal before/after SQL results.
 
 ## Interpretation boundary
 
@@ -52,16 +45,16 @@ A green SQL job proves that the fixtures and deterministic controls ran. The ful
 - Product surfaces: governed tag already present; Domain `domains/termontology` and Page `Net Revenue` refreshed; three Genie conversations completed with non-empty 1, 220, and 3 result rows; Genie One MCP completed; owner-side `SELECT` grant/revoke ended with an empty ACL.
 - Spark teaching checkpoint: Lab 02 runs `EXPLAIN FORMATTED` on the naive header-to-line-item join and completes successfully; the plan is documented as execution evidence, not semantic proof.
 - Agentic ROI checkpoint: Lab 10 stores the Databricks/Turing benchmark as external reference data, asserts its arithmetic, and keeps local baseline/candidate metrics explicitly pending until a controlled evaluation is run.
-- Regression fixed before this run: the PowerShell runner now flattens the Domains list response and safely handles API versions that omit `description`, preventing an invalid concatenated resource name.
+- Regression fixed before this run: the external runner flattened the Domains list response and safely handled API versions that omitted `description`, preventing an invalid concatenated resource name.
 
 ## 2026-11-14 editorial/regression pass and rerun
 
 - Lab 10 now carries explicit local-evaluation columns for billable usage units, warehouse seconds, exploratory tool calls, and citation traceability, plus a derived billable-units-per-correct-answer view. Values remain `NULL` until a controlled local comparison supplies them.
-- The runner now propagates `catalog` and `schema` variables to bundle validate/deploy/run commands. Because the checked-in Genie Space JSON is intentionally wired to `workspace.termontology_lab`, the full product-surface runner fails fast for a custom catalog/schema instead of producing a misleading Genie benchmark.
+- The former external runner propagated `catalog` and `schema` variables to bundle validate/deploy/run commands. Its historical Genie Space definition was intentionally wired to `workspace.termontology_lab`, so it failed fast for a custom catalog/schema instead of producing a misleading benchmark.
 - Bundle validation passed after the changes with profile `sda` and warehouse `7c640666d4d3eb61`.
 - Bundle run `261946750701950`: `SUCCESS`, 11/11 tasks successful, including the revised Lab 10.
 - Full runner rerun generated fresh evidence at `2026-11-14T12:14:22Z`: SQL run `942016454596431` with 11/11 successful tasks, three completed Genie conversations with 1, 220, and 3 result rows, completed Genie One MCP response, and empty owner-side ACL after revoke.
-- All root notebooks parse as JSON and the PowerShell runner parses successfully. No browser gameplay claim was added: the pinned game remains statically syntax-checked and its prior visual/runtime checks remain the available evidence boundary.
+- All root notebooks parse as JSON and the external runner parsed successfully. No browser gameplay claim was added: the pinned game remains statically syntax-checked and its prior visual/runtime checks remain the available evidence boundary.
 
 ## 2026-11-14 repeat verification with `sda`
 
@@ -69,11 +62,11 @@ A green SQL job proves that the fixtures and deterministic controls ran. The ful
 - `databricks bundle validate --target dev --profile sda --var="warehouse_id=7c640666d4d3eb61"` passed.
 - Full runner execution completed with SQL run `759353459526509`: `SUCCESS`, 11/11 tasks successful.
 - The real product-surface checks completed again: Domain `domains/termontology`, published Page `pages/da9d744f-6fba-4585-bd48-663c43d32233`, three Genie conversations `COMPLETED` with 1, 220, and 3 result rows, Genie One MCP `completed`, and owner-side ACL `{}` after revoke.
-- Fresh machine-readable evidence was written at `2026-11-14T13:22:32Z` to `termontology-evidence.json`.
+- Fresh machine-readable evidence was written at `2026-11-14T13:22:32Z` to `external product-surface run output`.
 
 ## 2026-11-13 isolated identity run
 
-- Probe: `run_isolated_identity_probe.ps1` with account profile `ACCOUNT-d17e8191-3d30-4d7f-aa14-e84f2cf6aef4`.
+- Probe: `external isolated-identity probe` with account profile `ACCOUNT-d17e8191-3d30-4d7f-aa14-e84f2cf6aef4`.
 - Before grant: failed with `INSUFFICIENT_PERMISSIONS` because the disposable principal lacked `USE SCHEMA`.
 - After grants: succeeded and returned `2` rows from `workspace.termontology_lab.ontology_pages_fixture`.
 - After revoking `SELECT`: failed with `INSUFFICIENT_PERMISSIONS` on the table.
@@ -85,15 +78,15 @@ A green SQL job proves that the fixtures and deterministic controls ran. The ful
 - Genie Space examples were corrected from nonexistent row-level columns and `SUM(net_revenue)` to the actual dimensions and `MEASURE(total_revenue)` syntax.
 - Added executable `assert_true` controls for sample pre-flight, grain uniqueness, AOV and fulfilled-revenue reconciliation, fanout protection, Domain routing, snippet ranking, conflict matrix, permission matrix, MCP matrix, and drift scorecard.
 - Final bundle run `1094519938163606`: 10/10 tasks `SUCCESS` after the corrected assertions and Lab 06 coverage clarification.
-- Final full product-surface rerun refreshed the Page and produced three completed Genie answers, 220 monthly/segment rows, a completed MCP answer, and a successful owner-side grant/revoke transition. The latest machine-readable evidence is in `termontology-evidence.json`.
+- Final full product-surface rerun refreshed the Page and produced three completed Genie answers, 220 monthly/segment rows, a completed MCP answer, and a successful owner-side grant/revoke transition. The latest machine-readable evidence is in `external product-surface run output`.
 - All declared Genie Space example and benchmark SQL statements were also executed directly through Statement Execution: 4/4 `SUCCEEDED` (220, 50, 1, and 1 rows respectively); the customer example is deliberately capped at 50 rows.
 - Isolated identity rerun completed at `2026-11-11T09:58:50Z`: before grant failed on missing `USE SCHEMA`; after grant returned 2 rows; after table `SELECT` revoke failed on missing `SELECT`; temporary service principal was deleted, table grants were `{}`, and warehouse ACL restoration was verified.
-- A second iteration corrected stale Domain descriptions and PowerShell backtick corruption in the published Page; the final evidence shows the Domain, Page, Genie answer, and Metric View all using the same TPC-H definition.
+- A second iteration corrected stale Domain descriptions and shell-quoting corruption in the published Page; the final evidence shows the Domain, Page, Genie answer, and Metric View all using the same TPC-H definition.
 - The isolated probe was rerun at `2026-11-11T15:30:22Z` after its safety guard was added; it again failed before grant, succeeded after grant, failed after revoke, and restored the warehouse ACL.
 
 ## 2026-11-11 isolated identity run
 
-- Probe: `run_isolated_identity_probe.ps1` with account profile `ACCOUNT-d17e8191-3d30-4d7f-aa14-e84f2cf6aef4`.
+- Probe: `external isolated-identity probe` with account profile `ACCOUNT-d17e8191-3d30-4d7f-aa14-e84f2cf6aef4`.
 - Before grant: query failed with `INSUFFICIENT_PERMISSIONS` because the probe principal lacked `USE SCHEMA`.
 - After grants: query succeeded and returned `2` rows from `workspace.termontology_lab.ontology_pages_fixture`.
 - After revoking `SELECT`: query failed with `INSUFFICIENT_PERMISSIONS` on the table.
@@ -124,7 +117,7 @@ A green SQL job proves that the fixtures and deterministic controls ran. The ful
 
 - Documentation refresh: Genie Ontology is now Unity Ontology; Genie Search is now Unity Search; Ontology Manager is documented as GA; external knowledge sources document Power BI metadata as account-wide learned snippets; the managed MCP contract exposes five Unity Ontology tools.
 - Lab changes: the bundle now has 14 serial tasks, including `lab_13__unity_ontology_mcp_contract.ipynb`; Lab 11 expands to 31 claims and explicitly separates managed Unity Ontology, Unity Search, external knowledge, Ontology Manager, and Unity Catalog OSS boundaries.
-- Runner changes: `run_termontology.ps1` now discovers the five Unity Ontology MCP tools, lists domains, searches for the real Net Revenue Page, attempts asset read with retry classification, submits feedback, creates a uniquely named draft Page, verifies `DRAFT`, and deletes the temporary Page.
+- Runner changes: `external product-surface runner` now discovers the five Unity Ontology MCP tools, lists domains, searches for the real Net Revenue Page, attempts asset read with retry classification, submits feedback, creates a uniquely named draft Page, verifies `DRAFT`, and deletes the temporary Page.
 - Important negative evidence: the `sda` workspace previously returned a backend read error for `ontology_get_asset_info`; the new runner records that result as `PASS` or `RETRYABLE_ERROR` instead of hiding it or failing the entire unrelated lab circuit.
 - Remaining manual/reference checks: Ontology Manager browser UI and health/review queue, Unity Search source ingestion, external Power BI connection, second-identity MCP visibility, Unity Catalog OSS smoke test, and managed/OSS parity. RDF/OWL claims remain separate from managed-workspace proof.
 - Final full run: SQL job `701481178387248`, `SUCCESS`, 14/14 tasks successful. Product-surface evidence was regenerated at `2026-12-16T15:21:08Z`; Genie conversations and Genie One MCP completed, owner-side grant/revoke ended with the expected empty ACL, and Unity Ontology MCP completed domain listing, search, feedback, draft creation (`DRAFT`), and cleanup.
@@ -139,7 +132,7 @@ A green SQL job proves that the fixtures and deterministic controls ran. The ful
 - The full runner refreshed the governed tag, Domain and published Page, then completed three Genie conversations with non-empty results and expected governed SQL attachments.
 - Genie One MCP completed. Unity Ontology MCP domain listing, search, asset read, feedback, draft creation (`DRAFT`) and cleanup completed successfully in this run.
 - The owner-side permission transition ended with an empty ACL after revoke.
-- Fresh machine-readable evidence was written to `termontology-evidence.json` at `2026-12-18T06:40:42Z`.
+- Fresh machine-readable evidence was written to `external product-surface run output` at `2026-12-18T06:40:42Z`.
 - The separate-principal probe was attempted again but did not start because the account-level profile refresh token is invalid. It performed no identity, grant or workspace mutation. The last successful disposable-principal evidence remains the run recorded on `2026-11-18`.
 
 ## 2026-12-18 full rerun after article and game review
@@ -148,6 +141,12 @@ A green SQL job proves that the fixtures and deterministic controls ran. The ful
 - SQL job run [145156169153723](https://dbc-916267ef-3b9b.cloud.databricks.com/?o=7474654810500477#job/295367565436404/run/145156169153723) finished `SUCCESS`; all fourteen serial tasks succeeded.
 - The full runner completed three Genie conversations, Genie One MCP, and the Unity Ontology MCP lifecycle: domain listing, search, asset read, feedback accepted, draft Page created as `DRAFT`, and cleanup completed without error.
 - The owner-side permission transition ended with an empty ACL after revoke. This is not a second-identity denial test; the last successful disposable-principal evidence remains the run recorded on `2026-11-18`.
-- Fresh machine-readable evidence was written to `termontology-evidence.json` at `2026-12-18T07:53:30.2798318Z`.
+- Fresh machine-readable evidence was written to `external product-surface run output` at `2026-12-18T07:53:30.2798318Z`.
 
-The Databricks bundle and its fourteen notebooks are the supported lab execution path. The PowerShell files are optional local audit harnesses for external API/MCP and second-identity checks; they are not required by the bundle or by the Databricks job.
+## 2026-12-18 standard Databricks rerun
+
+- `databricks bundle validate --target dev --profile sda --var="warehouse_id=7c640666d4d3eb61"` passed before the rerun.
+- SQL job run [1021267916584038](https://dbc-916267ef-3b9b.cloud.databricks.com/?o=7474654810500477#job/295367565436404/run/1021267916584038) finished `SUCCESS`; all fourteen serial notebook tasks succeeded with the `workspace.termontology_lab` parameters and warehouse `7c640666d4d3eb61`.
+- This was the standard Databricks bundle path. The optional product-surface audit and disposable-identity probe were not rerun here; their evidence remains dated in the entries above.
+
+The Databricks bundle and its fourteen notebooks are the supported lab execution path. External API/MCP and second-identity checks are separate workspace procedures and are not part of this minimal repository.

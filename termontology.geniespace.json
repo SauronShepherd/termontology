@@ -2,114 +2,44 @@
   "version": 2,
   "config": {
     "sample_questions": [
-      {
-        "id": "a0000000000000000000000000000001",
-        "question": ["What is the canonical definition of net revenue?"]
-      },
-      {
-        "id": "a0000000000000000000000000000002",
-        "question": ["Show net revenue by month and segment."]
-      },
-      {
-        "id": "a0000000000000000000000000000003",
-        "question": ["How does joining order lines create fanout risk?"]
-      }
+      {"id": "a0000000000000000000000000000001", "question": ["What is the canonical definition of net revenue?"]},
+      {"id": "a0000000000000000000000000000002", "question": ["Show net revenue by month and segment."]},
+      {"id": "a0000000000000000000000000000003", "question": ["How does joining order lines create fanout risk?"]}
     ]
   },
   "data_sources": {
     "tables": [
-      {
-        "identifier": "workspace.termontology_lab.ontology_conflict_benchmark",
-        "description": ["Visibility-persona benchmark for governed versus legacy definitions."]
-      },
-      {
-        "identifier": "workspace.termontology_lab.ontology_domain_candidates",
-        "description": ["Finance routing benchmark with an official asset and deliberately tempting decoys."]
-      },
-      {
-        "identifier": "workspace.termontology_lab.ontology_pages_fixture",
-        "description": ["Control fixture mirroring the published Net Revenue Page: definition, synonyms, owner, source, and exclusions."]
-      }
+      {"identifier": "workspace.termontology_lab.ontology_conflict_benchmark", "description": ["Visibility-persona benchmark for governed versus legacy definitions."]},
+      {"identifier": "workspace.termontology_lab.ontology_domain_candidates", "description": ["Finance routing benchmark with an official asset and deliberately tempting decoys."]},
+      {"identifier": "workspace.termontology_lab.ontology_pages_fixture", "description": ["Control fixture mirroring the published Net Revenue Page: definition, synonyms, owner, source, and exclusions."]}
     ],
     "metric_views": [
-      {
-        "identifier": "workspace.termontology_lab.orders_and_lines_metric_view",
-        "description": ["Join-aware metric view used to expose order-line fanout and grain mistakes."]
-      },
-      {
-        "identifier": "workspace.termontology_lab.orders_metric_view",
-        "description": ["Canonical governed metric view. In this TPC-H lab, net revenue is order-header revenue for non-cancelled orders; the sample does not expose separate discount or tax columns."]
-      }
+      {"identifier": "workspace.termontology_lab.orders_and_lines_metric_view", "description": ["Join-aware metric view used to expose order-line fanout and grain mistakes."]},
+      {"identifier": "workspace.termontology_lab.orders_metric_view", "description": ["Canonical governed metric view. In this TPC-H lab, net revenue is order-header revenue for non-cancelled orders; the sample does not expose separate discount or tax columns."]}
     ]
   },
   "instructions": {
-    "text_instructions": [
-      {
-        "id": "b0000000000000000000000000000001",
-        "content": [
-          "Use workspace.termontology_lab.orders_metric_view as the canonical source for net revenue.",
-          "In these labs, net revenue means order-header revenue for non-cancelled orders. The TPC-H sample has no separate discount or tax columns, so do not invent those adjustments.",
-          "Treat net sales and realized revenue as synonyms for net revenue.",
-          "Never add tax, cancelled orders, or gross list price to this lab's net revenue definition.",
-          "Prefer the governed Finance metric view over the sales dashboard decoy or deprecated queries.",
-          "When joining orders to order lines, state the grain and warn about fanout before aggregating.",
-          "When the question asks for a business definition, cite or summarize the Net Revenue Page context before giving numbers."
-        ]
-      }
-    ],
+    "text_instructions": [{
+      "id": "b0000000000000000000000000000001",
+      "content": [
+        "Use workspace.termontology_lab.orders_metric_view as the canonical source for net revenue.",
+        "In these labs, net revenue means order-header revenue for non-cancelled orders. The TPC-H sample has no separate discount or tax columns, so do not invent those adjustments.",
+        "Treat net sales and realized revenue as synonyms for net revenue.",
+        "Never add tax, cancelled orders, or gross list price to this lab's net revenue definition.",
+        "Prefer the governed Finance metric view over the sales dashboard decoy or deprecated queries.",
+        "When joining orders to order lines, state the grain and warn about fanout before aggregating.",
+        "When the question asks for a business definition, cite or summarize the Net Revenue Page context before giving numbers."
+      ]
+    }],
     "example_question_sqls": [
-      {
-        "id": "b0000000000000000000000000000002",
-        "question": ["Show net revenue by month and segment."],
-        "sql": [
-          "SELECT order_month AS month, market_segment AS segment, MEASURE(total_revenue) AS net_revenue\n",
-          "FROM workspace.termontology_lab.orders_metric_view\n",
-          "GROUP BY order_month, market_segment\n",
-          "ORDER BY month, segment"
-        ]
-      },
-      {
-        "id": "b0000000000000000000000000000003",
-        "question": ["How many orders and what net revenue do we have by customer?"],
-        "sql": [
-          "SELECT customer_key AS customer_id, MEASURE(order_count) AS orders, MEASURE(total_revenue) AS net_revenue\n",
-          "FROM workspace.termontology_lab.orders_metric_view\n",
-          "GROUP BY customer_key\n",
-          "ORDER BY net_revenue DESC\n",
-          "LIMIT 50"
-        ]
-      }
+      {"id": "b0000000000000000000000000000002", "question": ["Show net revenue by month and segment."], "sql": ["SELECT order_month AS month, market_segment AS segment, MEASURE(total_revenue) AS net_revenue\nFROM workspace.termontology_lab.orders_metric_view\nGROUP BY order_month, market_segment\nORDER BY month, segment"]},
+      {"id": "b0000000000000000000000000000003", "question": ["How many orders and what net revenue do we have by customer?"], "sql": ["SELECT customer_key AS customer_id, MEASURE(order_count) AS orders, MEASURE(total_revenue) AS net_revenue\nFROM workspace.termontology_lab.orders_metric_view\nGROUP BY customer_key\nORDER BY net_revenue DESC\nLIMIT 50"]}
     ]
   },
   "benchmarks": {
     "questions": [
-      {
-        "id": "c0000000000000000000000000000001",
-        "question": ["What is net revenue?"],
-        "answer": [
-          {
-            "format": "SQL",
-            "content": [
-              "SELECT 'TPC-H order-header revenue for non-cancelled orders; the lab sample has no separate discount or tax columns' AS canonical_definition"
-            ]
-          }
-        ]
-      },
-      {
-        "id": "c0000000000000000000000000000002",
-        "question": ["Calculate net revenue without counting cancelled orders."],
-        "answer": [
-          {
-            "format": "SQL",
-            "content": [
-              "SELECT MEASURE(total_revenue) AS net_revenue\n",
-              "FROM workspace.termontology_lab.orders_metric_view\n",
-              "WHERE is_cancelled = false\n",
-              "GROUP BY ALL"
-            ]
-          }
-        ]
-      }
+      {"id": "c0000000000000000000000000000001", "question": ["What is net revenue?"], "answer": [{"format": "SQL", "content": ["SELECT 'TPC-H order-header revenue for non-cancelled orders; the lab sample has no separate discount or tax columns' AS canonical_definition"]}]},
+      {"id": "c0000000000000000000000000000002", "question": ["Calculate net revenue without counting cancelled orders."], "answer": [{"format": "SQL", "content": ["SELECT MEASURE(total_revenue) AS net_revenue\nFROM workspace.termontology_lab.orders_metric_view\nWHERE is_cancelled = false\nGROUP BY ALL"]}]}
     ]
   }
 }
