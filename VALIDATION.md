@@ -149,3 +149,5 @@ A green SQL job proves that the fixtures and deterministic controls ran. The ful
 - The full runner completed three Genie conversations, Genie One MCP, and the Unity Ontology MCP lifecycle: domain listing, search, asset read, feedback accepted, draft Page created as `DRAFT`, and cleanup completed without error.
 - The owner-side permission transition ended with an empty ACL after revoke. This is not a second-identity denial test; the last successful disposable-principal evidence remains the run recorded on `2026-11-18`.
 - Fresh machine-readable evidence was written to `termontology-evidence.json` at `2026-12-18T07:53:30.2798318Z`.
+
+The Databricks bundle and its fourteen notebooks are the supported lab execution path. The PowerShell files are optional local audit harnesses for external API/MCP and second-identity checks; they are not required by the bundle or by the Databricks job.
