@@ -141,3 +141,11 @@ A green SQL job proves that the fixtures and deterministic controls ran. The ful
 - The owner-side permission transition ended with an empty ACL after revoke.
 - Fresh machine-readable evidence was written to `termontology-evidence.json` at `2026-12-18T06:40:42Z`.
 - The separate-principal probe was attempted again but did not start because the account-level profile refresh token is invalid. It performed no identity, grant or workspace mutation. The last successful disposable-principal evidence remains the run recorded on `2026-11-18`.
+
+## 2026-12-18 full rerun after article and game review
+
+- `databricks bundle validate --target dev --profile sda --var="warehouse_id=7c640666d4d3eb61"` passed, and the flat bundle deployed with two uploaded files and no resource changes.
+- SQL job run [145156169153723](https://dbc-916267ef-3b9b.cloud.databricks.com/?o=7474654810500477#job/295367565436404/run/145156169153723) finished `SUCCESS`; all fourteen serial tasks succeeded.
+- The full runner completed three Genie conversations, Genie One MCP, and the Unity Ontology MCP lifecycle: domain listing, search, asset read, feedback accepted, draft Page created as `DRAFT`, and cleanup completed without error.
+- The owner-side permission transition ended with an empty ACL after revoke. This is not a second-identity denial test; the last successful disposable-principal evidence remains the run recorded on `2026-11-18`.
+- Fresh machine-readable evidence was written to `termontology-evidence.json` at `2026-12-18T07:53:30.2798318Z`.
