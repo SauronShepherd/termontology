@@ -5,7 +5,7 @@
 - [x] `databricks bundle validate --target dev --profile sda --var="warehouse_id=7c640666d4d3eb61"`
 - [x] Every root notebook is valid JSON and has SQL language metadata.
 - [x] No notebook path contains a subfolder.
-- [x] The resource graph contains thirteen serial tasks.
+- [x] The resource graph contains fourteen serial tasks.
 
 ## Workspace checks
 
@@ -13,7 +13,7 @@
 - [x] `databricks catalogs list --profile sda`
 - [x] `databricks bundle deploy --target dev --profile sda ...`
 - [x] `databricks bundle run termontology_labs --target dev --profile sda ...`
-- [x] All thirteen tasks finish successfully.
+- [x] All fourteen tasks finish successfully.
 - [x] Governed tag and `domains/termontology` verified through SQL/Domain APIs.
 - [x] Published `Net Revenue` Page verified through the Knowledge Page API.
 - [x] Bundle-managed Genie Space created and verified.
@@ -130,3 +130,14 @@ A green SQL job proves that the fixtures and deterministic controls ran. The ful
 - Final full run: SQL job `701481178387248`, `SUCCESS`, 14/14 tasks successful. Product-surface evidence was regenerated at `2026-12-16T15:21:08Z`; Genie conversations and Genie One MCP completed, owner-side grant/revoke ended with the expected empty ACL, and Unity Ontology MCP completed domain listing, search, feedback, draft creation (`DRAFT`), and cleanup.
 - `ontology_get_asset_info` returned `isError: true` twice with `Unable to read the asset. Try again.`; the runner records `RETRYABLE_ERROR` and does not promote it to a pass.
 - The existing isolated-principal evidence remains valid from `2026-11-18`: query succeeded after grants and failed with `INSUFFICIENT_PERMISSIONS` after `SELECT` revoke, with cleanup verified. A new rerun was attempted on 2026-12-16 but stopped before any mutation because the account profile refresh token was invalid; no temporary identity was created by that attempt.
+
+## 2026-12-18 repeat verification with `sda`
+
+- `databricks bundle validate --target dev --profile sda --var="warehouse_id=7c640666d4d3eb61"` passed.
+- The flat bundle deployed successfully and uploaded the five changed files without changing the resource graph.
+- SQL job run [64656057657639](https://dbc-916267ef-3b9b.cloud.databricks.com/?o=7474654810500477#job/295367565436404/run/64656057657639) finished `SUCCESS`, with all fourteen serial tasks successful.
+- The full runner refreshed the governed tag, Domain and published Page, then completed three Genie conversations with non-empty results and expected governed SQL attachments.
+- Genie One MCP completed. Unity Ontology MCP domain listing, search, asset read, feedback, draft creation (`DRAFT`) and cleanup completed successfully in this run.
+- The owner-side permission transition ended with an empty ACL after revoke.
+- Fresh machine-readable evidence was written to `termontology-evidence.json` at `2026-12-18T06:40:42Z`.
+- The separate-principal probe was attempted again but did not start because the account-level profile refresh token is invalid. It performed no identity, grant or workspace mutation. The last successful disposable-principal evidence remains the run recorded on `2026-11-18`.
